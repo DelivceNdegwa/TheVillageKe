@@ -696,3 +696,12 @@ html.motion [data-rise] { visibility: hidden; }
 /* the "Our story" link lands where the hero's paragraph begins (about a quarter of the way in) */
 .film-story-anchor { position: absolute; left: 0; width: 1px; height: 1px; top: calc((100% - 100svh) * 0.255); }
 @media (prefers-reduced-motion: reduce) { .film-story-anchor { top: 100%; } }
+/* the hero story never unwrites once read */
+.film.is-written .hero-story .w { opacity: 1 !important; filter: none !important; transform: none !important; }
+/* less blank scroll between the hero and the story card */
+@media (prefers-reduced-motion: no-preference) {
+  .film { height: 380vh; }
+  #about.card { margin-top: 4vh; }
+}
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) { .film { height: 340vh; } }
+.film-story-anchor { top: 0; }

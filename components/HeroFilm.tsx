@@ -11,14 +11,14 @@ import { Go } from './Veil';
 gsap.registerPlugin(ScrollTrigger);
 
 // The opening: three tall panels of film from The Village, the way their own reels are shot
-// (vertical), side by side so together they fill a wide screen: the logo wall at reception,
-// the dining room, the brass-curtained booths. Phones get one panel, full screen.
+// (vertical), side by side: the room, a plate from the kitchen, and guests at the tables, so it
+// reads as a restaurant at first glance. Phones get the middle (food) panel, full screen.
 // Clips live in /public/video; until they are added each panel shows its photograph instead,
 // moving slowly.
 const PANELS = [
-  { video: '/video/hero-1.mp4', still: 'wall-lattice', label: 'Reception' },
-  { video: '/video/hero-2.mp4', still: 'room-evening', label: 'The dining room' },
-  { video: '/video/hero-3.mp4', still: 'booth-round', label: 'The booths' },
+  { video: '/video/hero-1.mp4', still: 'room-evening', label: 'The dining room' },
+  { video: '/video/hero-2.mp4', still: 'platter-table', label: 'From the kitchen' },
+  { video: '/video/hero-3.mp4', still: 'room-fins', label: 'Guests at the tables' },
 ];
 
 function Panel({ video, still, i }: { video: string; still: string; i: number }) {
@@ -59,9 +59,10 @@ export function HeroFilm() {
       const y = scrollY;
       const down = y > last;
       last = y;
-      if (played || !down || storyTourActive()) return;
       const p = (y - el.offsetTop) / Math.max(1, el.offsetHeight - innerHeight);
-      if (p > 0.015 && p < 0.12) { played = true; startStoryTour(1.1); }
+      if (p < 0.005) played = false; // back at the welcome: it may play again
+      if (played || !down || storyTourActive()) return;
+      if (p > 0.005 && p < 0.6) { played = true; startStoryTour(0.8); }
     };
     addEventListener('scroll', on, { passive: true });
     return () => removeEventListener('scroll', on);
@@ -97,7 +98,18 @@ export function HeroFilm() {
         tl.fromTo(`.hero-part-${i} .w`, { opacity: 0, y: '0.35em', filter: 'blur(6px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', stagger: 0.09, duration: 0.25, ease: 'power2.out' }, at);
         if (i > 0) tl.fromTo(`.hero-bg-${i}`, { autoAlpha: 0, scale: 1.12 }, { autoAlpha: 1, scale: 1.02, duration: 0.6 }, at - 0.1);
       });
-      tl.to({}, { duration: 0.15 });
+      tl.to({}, { duration: 0.1 });
+      // once fully written, the paragraph stays written, even when scrolling back up
+      const writtenAt = (0.9 + (LINES.length - 1) * 1.2 + 0.4) / tl.duration();
+      const st = tl.scrollTrigger!;
+      const place = () => {
+        const a = el.querySelector<HTMLElement>('.film-story-anchor');
+        if (a) a.style.top = `${(st.end - st.start) * (0.86 / tl.duration())}px`;
+      };
+      place();
+      ScrollTrigger.addEventListener('refresh', place);
+      tl.eventCallback('onUpdate', () => { if (tl.progress() >= writtenAt) el.classList.add('is-written'); });
+      return () => { ScrollTrigger.removeEventListener('refresh', place); el.classList.remove('is-written'); };
     });
     return () => mm.revert();
   }, []);

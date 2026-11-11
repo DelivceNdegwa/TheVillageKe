@@ -73,7 +73,7 @@ No environment variables are needed yet.
 Add three short clips and the hero switches from photos to film automatically (needs `ffmpeg`):
 
 ```bash
-scripts/prepare-hero.sh <clip> <start-seconds> <1|2|3>   # 1 reception, 2 dining room, 3 booths
+scripts/prepare-hero.sh <clip> <start-seconds> <1|2|3>   # 1 dining room, 2 food, 3 guests
 ```
 
 ## Next phases
