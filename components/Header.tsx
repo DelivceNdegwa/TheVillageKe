@@ -1,0 +1,82 @@
+'use client';
+
+import { usePathname } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { site } from '@/lib/site';
+import { Wordmark } from './Emblem';
+import { startStoryTour } from '@/lib/storyTour';
+import { Go } from './Veil';
+
+const links = [
+  { href: '/#story', label: 'Our story' },
+  { href: '/#table', label: 'Signature plates' },
+  { href: '/#day', label: 'A day here' },
+  { href: '/menu', label: 'Menu' },
+  { href: '/#visit', label: 'Visit' },
+];
+
+export function Header() {
+  const path = usePathname();
+  const [solid, setSolid] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [ghost, setGhost] = useState(false);
+  const [foot, setFoot] = useState(false);
+  const [turns, setTurns] = useState(0);
+  // the knot in the logo turns a quarter each time you arrive in a new section
+  useEffect(() => {
+    let last = '';
+    const on = (e: Event) => {
+      const room = (e as CustomEvent<string>).detail;
+      if (room && room !== last) { last = room; setTurns((t) => t + 1); }
+    };
+    addEventListener('village:section', on);
+    return () => removeEventListener('village:section', on);
+  }, []);
+  useEffect(() => {
+    const on = () => {
+      const hero = document.querySelector<HTMLElement>('.arrival');
+      setSolid(hero ? scrollY > hero.offsetTop + hero.offsetHeight - innerHeight * 1.05 : scrollY > 40);
+    };
+    on();
+    addEventListener('scroll', on, { passive: true });
+    // over the gallery the header steps back almost entirely, so the wall of photos is the room
+    const seen = document.querySelector('.seen');
+    const io = seen ? new IntersectionObserver(([e]) => setGhost(e.isIntersecting), { rootMargin: '0px 0px -92% 0px' }) : null;
+    if (seen) io!.observe(seen);
+    // over the footer the bar takes on the footer's own green, so the two read as one
+    const footer = document.querySelector('.foot');
+    const fo = footer ? new IntersectionObserver(([e]) => setFoot(e.isIntersecting), { rootMargin: '0px 0px -92% 0px' }) : null;
+    if (footer) fo!.observe(footer);
+    return () => { removeEventListener('scroll', on); io?.disconnect(); fo?.disconnect(); };
+  }, [path]);
+  useEffect(() => setOpen(false), [path]);
+  useEffect(() => {
+    document.documentElement.classList.toggle('menu-open', open);
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    addEventListener('keydown', esc);
+    return () => removeEventListener('keydown', esc);
+  }, [open]);
+
+  return (
+    <header className={`bar${solid ? ' is-solid' : ''}${ghost && !open ? ' is-ghost' : ''}${foot && !open ? ' is-foot' : ''}${open ? ' is-open' : ''}`}>
+      <Go href="/" className="bar-brand" aria-label="The Village, home" style={{ '--turn': turns } as React.CSSProperties}><Wordmark /></Go>
+      <nav className="bar-nav" aria-label="Main">
+        {links.map((l) => (l.href === '/#story' && path === '/'
+          ? <a key={l.href} href={l.href} onClick={(e) => { e.preventDefault(); startStoryTour(); }}>{l.label}</a>
+          : <Go key={l.href} href={l.href} aria-current={l.href === path ? 'page' : undefined}>{l.label}</Go>))}
+      </nav>
+      <a className="btn btn-brass bar-cta" href={`tel:${site.tel}`}>Book a table</a>
+      <button className="bar-toggle" aria-expanded={open} aria-controls="drawer" onClick={() => setOpen((o) => !o)}>
+        <span className="sr">{open ? 'Close menu' : 'Open menu'}</span><i /><i />
+      </button>
+      <div id="drawer" className="drawer" hidden={!open}>
+        <nav aria-label="Mobile">
+          {links.map((l, i) => (l.href === '/#story' && path === '/'
+            ? <a key={l.href} href={l.href} style={{ '--i': i } as React.CSSProperties} onClick={(e) => { e.preventDefault(); setOpen(false); setTimeout(startStoryTour, 350); }}>{l.label}</a>
+            : <Go key={l.href} href={l.href} style={{ '--i': i } as React.CSSProperties} onClick={() => setOpen(false)}>{l.label}</Go>))}
+        </nav>
+        <p>{site.address}<br /><a href={`tel:${site.tel}`}>Call {site.phone} to book</a></p>
+      </div>
+    </header>
+  );
+}

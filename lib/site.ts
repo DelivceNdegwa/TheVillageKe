@@ -1,0 +1,16 @@
+// Facts about The Village, all taken from its Instagram profile and posts
+export const site = {
+  name: 'The Village',
+  url: 'https://thevillage.ke',
+  tagline: 'Your go-to spot for breakfast, brunch, dinner & everything in between',
+  where: 'Kilimani Mall Rooftop',
+  address: '3rd floor, Kilimani Mall (F31), Tigoni Road, Kilimani, Nairobi',
+  phone: '0141 366 358',
+  tel: '+254141366358',
+  maps: 'https://maps.app.goo.gl/GxQgRwKUtnaYpB3V6',
+  instagram: 'https://www.instagram.com/thevillage.ke/',
+  open: 'Open 7 days a week',
+  hours: 'Daily 6:30am to 11pm, Fridays and Saturdays 7:30am to 12:30am',
+  opened: 'May 2026',
+  designedBy: 'Manzil Designs',
+};
