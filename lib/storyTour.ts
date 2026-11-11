@@ -15,7 +15,8 @@ export function startStoryTour(glide = 1.4) {
   const end = document.getElementById('about');
   if (!start || !end) return;
   const y0 = start.getBoundingClientRect().top + scrollY;
-  const y1 = end.getBoundingClientRect().top + scrollY - (innerWidth >= 1024 ? 110 : 80);
+  // rest with the card just introduced: its top a little below the header, its heading in full view
+  const y1 = end.getBoundingClientRect().top + scrollY - Math.round(innerHeight * (innerWidth >= 1024 ? 0.14 : 0.1));
   if (!lenis || matchMedia('(prefers-reduced-motion: reduce)').matches) { scrollTo({ top: y0 }); return; }
 
   cancelCurrent?.();
@@ -42,7 +43,7 @@ export function startStoryTour(glide = 1.4) {
         if (stopped) return;
         events.forEach((e) => addEventListener(e, stop, { capture: true, passive: true }));
         const px = Math.max(0, y1 - scrollY);
-        lenis.scrollTo(y1, { duration: Math.max(4, px / 260), easing: (t) => t, force: true, onComplete: off });
+        lenis.scrollTo(y1, { duration: Math.max(3, px / 390), easing: (t) => t, force: true, onComplete: off });
       });
     },
   });

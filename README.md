@@ -1,47 +1,83 @@
 # The Village
 
-Website for The Village, the rooftop restaurant on the third floor of Kilimani Mall, Tigoni Road, Nairobi.
+**Live site:** _add the Vercel link here after the first deploy_ (for example `https://thevillage-ke.vercel.app`)
+
+Website for **The Village**, the rooftop restaurant on the third floor of Kilimani Mall, Tigoni Road, Nairobi.
 Breakfast, brunch, dinner and everything in between.
 
 Built with Next.js 16, three.js (React Three Fiber), GSAP and Lenis.
 
-## Run it
+![Welcome to The Village](docs/screenshots/01-welcome.jpg)
+
+## Tour of the site
+
+| | |
+|---|---|
+| ![Story](docs/screenshots/02-story.jpg) | ![Explore the room](docs/screenshots/03-explore-the-room.jpg) |
+| **Story.** The doors open and "In every village…" writes itself in while the room behind changes, then scrolls itself to the story card. | **Explore the room.** Points of light on the real dining-room photo open short notes. |
+| ![Signature plates](docs/screenshots/04-signature-plates.jpg) | ![A day here](docs/screenshots/05-a-day-here.jpg) |
+| **Signature plates.** Real dish photos with a three.js transition, price, description and Call to order. | **A day here.** Scroll through the day: sun and moon, live clock, hour marks, a dish on the table at each hour. |
+| ![The booths](docs/screenshots/06-the-booths.jpg) | ![Seen at The Village](docs/screenshots/07-seen-at-the-village.jpg) |
+| **The booths.** Brass chain curtains (three.js) open as you arrive and close if you scroll back. | **Seen at The Village.** A curved, draggable wall of real Instagram posts. |
+| ![Visit and footer](docs/screenshots/08-visit-and-footer.jpg) | ![Menu](docs/screenshots/09-menu.jpg) |
+| **Visit.** Address, hours, directions and booking. | **Menu.** The full menu with search, course tabs, dish photos and Call to order. |
+
+### On phones
+
+| | | |
+|---|---|---|
+| ![Phone welcome](docs/screenshots/10-phone-welcome.jpg) | ![Phone day](docs/screenshots/11-phone-day.jpg) | ![Phone gallery](docs/screenshots/12-phone-seen.jpg) |
+
+## Running it locally
+
+You need **Node.js 20 or newer** and npm.
 
 ```bash
+git clone git@github.com:DelivceNdegwa/TheVillageKe.git
+cd TheVillageKe
 npm install
-npm run dev      # http://localhost:3000
-npm run build    # production build
+npm run dev
 ```
 
-Deploys to Vercel as a standard Next.js project; no environment variables are needed yet.
+Open http://localhost:3000.
 
-## What is on the page
+Other commands:
 
-- **Hero**: three film panels with "Welcome to The Village". Scrolling (or the "Our story" link) opens them like doors and the story writes itself in while the room behind changes, then stops at the story card. Any touch, click, scroll or key hands control back.
-- **Story card**: their words, the facts, and a dining-room photo with points of light to explore.
-- **Signature plates**: real dish photos with a three.js transition, description, price and Call to order.
-- **A day at The Village**: a day you scroll through, with a sun and moon, a live clock, hour marks and a dish on the table at each hour (sideways on computers, top to bottom on phones).
-- **The booths**: introduced by brass chain curtains (three.js) that open as you arrive.
-- **Seen at The Village**: a curved, draggable wall of real Instagram posts, each linking to the post.
-- **Menu page** (`/menu`): the full menu with search, course tabs, photos and Call to order.
+```bash
+npm run build      # production build
+npm start          # serve the production build on http://localhost:3000
+npm run typecheck  # TypeScript check
+```
 
-## Content
+No environment variables are needed yet.
 
-- Menu and prices: `lib/menu.ts` (transcribed from their published menu)
-- Contact, hours, address: `lib/site.ts`
-- Instagram posts: `lib/instagram.ts`
-- Photos: `public/img/` (from their Instagram)
+## Deploying to Vercel
+
+1. In Vercel, choose **Add New → Project** and import `DelivceNdegwa/TheVillageKe`.
+2. Leave the defaults (Framework: Next.js, Build command `next build`, Output: automatic).
+3. Deploy. Every push to `main` redeploys automatically.
+4. Put the live URL at the top of this README and in `lib/site.ts` (`url`), and add the custom domain (thevillage.ke) under **Settings → Domains** when ready.
+
+## Where the content lives
+
+| What | File |
+|---|---|
+| Menu and prices | `lib/menu.ts` |
+| Phone, hours, address, Instagram link | `lib/site.ts` |
+| Instagram posts on the gallery wall | `lib/instagram.ts` |
+| Photos | `public/img/` |
+| Logo / knot emblem | `lib/emblem.ts`, `public/brand/emblem.svg` |
 
 ## Hero videos
 
-Add three short clips and the hero switches from photos to film automatically:
+Add three short clips and the hero switches from photos to film automatically (needs `ffmpeg`):
 
 ```bash
 scripts/prepare-hero.sh <clip> <start-seconds> <1|2|3>   # 1 reception, 2 dining room, 3 booths
 ```
 
-## Next phase
+## Next phases
 
-1. Dynamic content: menus, prices, dishes, hours and photos edited from a dashboard.
-2. An automatic QR code for the menu.
-3. Full SEO, with Instagram and other social handles managed in one place so any change applies across the site.
+1. **Dynamic content:** menus, prices, dishes, hours and photos edited from a dashboard.
+2. **Menu QR code** generated automatically and always pointing at the live menu.
+3. **Full SEO,** with Instagram and other social handles managed in one place, so a change of handle applies everywhere on the site.
