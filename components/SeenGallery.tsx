@@ -23,7 +23,8 @@ export function SeenGallery() {
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let angle = 0;
     let push = 0;
-    let drag: { x: number; a: number; moved: number } | null = null;
+    let drag: { x: number; a: number; moved: number; t: number; lx: number } | null = null;
+    let fling = 0; // degrees per second left over from a throw, slowing like a wheel
     let lastY = scrollY;
     let shown = -1;
     // degrees between posts (wider apart on phones, where the cards are relatively larger)
@@ -38,7 +39,11 @@ export function SeenGallery() {
       push += (sy - lastY) * 0.03; // scrolling nudges the wall along
       lastY = sy;
       push *= Math.pow(0.08, d);
-      if (!drag) angle -= (still ? 0 : 4) * d + push * d * 6;
+      if (!drag) {
+        angle += fling * d;
+        fling *= Math.pow(0.12, d);
+        if (Math.abs(fling) < 2) angle -= (still ? 0 : 4) * d + push * d * 6;
+      }
       // place each post on the arc around you; ones that drift behind you wrap to the far side
       const span = n * step;
       let best = 0;
@@ -57,17 +62,22 @@ export function SeenGallery() {
     };
     gsap.ticker.add(tick);
     const el = stage.current;
-    const down = (e: PointerEvent) => { drag = { x: e.clientX, a: angle, moved: 0 }; };
+    const down = (e: PointerEvent) => { drag = { x: e.clientX, a: angle, moved: 0, t: performance.now(), lx: e.clientX }; fling = 0; };
     const move = (e: PointerEvent) => {
       if (!drag) return;
       drag.moved = Math.max(drag.moved, Math.abs(e.clientX - drag.x));
       angle = drag.a - (e.clientX - drag.x) * 0.08; // the wall follows your hand
+      const now = performance.now();
+      const dt = Math.max(1, now - drag.t) / 1000;
+      fling = (-(e.clientX - drag.lx) * 0.08) / dt; // speed of the hand, kept for the throw
+      drag.t = now;
+      drag.lx = e.clientX;
     };
     const up = () => { drag = null; };
     // a drag should not also count as a click on the photo underneath
     const click = (e: MouseEvent) => { if (lastDrag > 6) { e.preventDefault(); e.stopPropagation(); } };
     let lastDrag = 0;
-    const upTrack = () => { lastDrag = drag?.moved ?? 0; up(); };
+    const upTrack = () => { if (drag && performance.now() - drag.t > 80) fling = 0; fling = Math.max(-900, Math.min(900, fling)); lastDrag = drag?.moved ?? 0; up(); };
     el?.addEventListener('pointerdown', down);
     addEventListener('pointermove', move);
     addEventListener('pointerup', upTrack);
@@ -84,7 +94,7 @@ export function SeenGallery() {
 
   const p = posts[active];
   return (
-    <section className="seen" aria-labelledby="seen-title">
+    <section id="seen" className="seen" aria-labelledby="seen-title">
       <div className="seen-head">
         <h2 id="seen-title">Seen at The <em>Village</em></h2>
         <a className="link" href={site.instagram} target="_blank" rel="noopener noreferrer"><Camera size={18} /> Follow @thevillage.ke</a>
@@ -105,7 +115,7 @@ export function SeenGallery() {
         <p className="seen-by">{handle(p.by)}</p>
         <p className="seen-text">{p.caption}</p>
         <a className="seen-open" href={p.url} target="_blank" rel="noopener noreferrer"><span>View this post</span><i aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17 17 7M9 7h8v8" /></svg></i></a>
-        <p className="seen-hint" aria-hidden="true">Drag to turn</p>
+        <p className="seen-hint" aria-hidden="true">Drag or spin the wall</p>
       </div>
 
       {/* phones: a swipeable row, every post with its own link */}

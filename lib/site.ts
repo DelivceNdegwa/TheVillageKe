@@ -1,7 +1,7 @@
 // Facts about The Village, all taken from its Instagram profile and posts
 export const site = {
   name: 'The Village',
-  url: 'https://thevillage.ke',
+  url: 'https://thevillage-ke.vercel.app',
   tagline: 'Your go-to spot for breakfast, brunch, dinner & everything in between',
   where: 'Kilimani Mall Rooftop',
   address: '3rd floor, Kilimani Mall (F31), Tigoni Road, Kilimani, Nairobi',

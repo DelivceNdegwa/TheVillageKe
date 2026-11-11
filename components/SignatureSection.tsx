@@ -48,6 +48,15 @@ export function SignatureSection({ dishes }: { dishes: SigDish[] }) {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className="sig-still" key={d.photo} src={`/img/${d.photo}.webp`} alt="" />
           {stage.ok && <DishFrame photos={dishes.map((x) => x.photo)} index={index} active={stage.visible} />}
+          {/* where you are among the plates, like stories: scroll or tap for the next one */}
+          <div className="sig-steps" aria-hidden="true">
+            {dishes.map((x, i) => <i key={x.name} data-done={i < index ? '' : undefined} data-on={i === index ? '' : undefined} />)}
+          </div>
+          <button type="button" className="sig-next" onClick={() => jump((index + 1) % n)} aria-label={index < n - 1 ? `Next plate: ${dishes[index + 1].name}` : 'Back to the first plate'}>
+            <span>{index + 1} / {n}</span>
+            <b>{index < n - 1 ? `Next · ${dishes[index + 1].name}` : 'Back to the first'}</b>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d={index < n - 1 ? 'M12 5v14M6 13l6 6 6-6' : 'M12 19V5M6 11l6-6 6 6'} /></svg>
+          </button>
         </div>
         <div className="sig-panel">
           <h2 id="sig-title" className="sig-label">Signature plates</h2>

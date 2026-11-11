@@ -113,6 +113,9 @@ export function DayRail({ moments }: { moments: Moment[] }) {
           seg = i + gsap.parseEase('expo.inOut')(Math.min(1, Math.max(0, (k - 0.3) / 0.4)));
         }
         if (Math.abs(h - shownHour) > 0.01) { shownHour = h; setHour(h); }
+        const box = el.getBoundingClientRect();
+        const inView = box.top < innerHeight * 0.4 && box.bottom > innerHeight * 0.6;
+        if (inView) inner.dataset.hud = ''; else delete inner.dataset.hud;
         const bg = mix(seg / (moments.length - 1)) as string;
         inner.style.backgroundColor = bg;
         const L = lum(gsap.utils.splitColor(bg).slice(0, 3).join(","));

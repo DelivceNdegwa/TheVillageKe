@@ -752,3 +752,37 @@ html.motion [data-rise] { visibility: hidden; }
 .intro-count::after { content: none; }
 .load-bar { justify-self: center; }
 .load-bar { height: 3px; width: min(16rem, 56vw); background: rgba(216, 195, 154, 0.3); margin-top: 0.4rem; }
+
+/* day time rail only while the day is on screen */
+.day-hud { transition: opacity 0.4s; }
+@media (max-width: 1023px) { .day-inner:not([data-hud]) .day-hud { opacity: 0; } }
+
+/* signature plates: progress segments and a "next" chip on the photo */
+.sig-steps { position: absolute; left: 1rem; right: 1rem; top: 1rem; z-index: 2; display: flex; gap: 0.3rem; }
+.sig-steps i { flex: 1; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, 0.35); overflow: hidden; position: relative; }
+.sig-steps i[data-done] { background: rgba(255, 255, 255, 0.9); }
+.sig-steps i[data-on]::after { content: ''; position: absolute; inset: 0; background: #fff; transform-origin: left; animation: stepFill 0.9s var(--ease) both; }
+@keyframes stepFill { from { transform: scaleX(0); } }
+.sig-next { position: absolute; right: 1rem; bottom: 1rem; z-index: 2; display: inline-flex; align-items: center; gap: 0.6rem; max-width: calc(100% - 2rem); padding: 0.6rem 0.9rem; border: 0; border-radius: 999px; background: rgba(14, 15, 11, 0.72); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); color: #f4eee2; font-size: 0.72rem; letter-spacing: 0.06em; cursor: pointer; }
+.sig-next span { color: var(--brass-hi); font-variant-numeric: tabular-nums; }
+.sig-next b { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sig-next svg { flex: 0 0 auto; animation: nudge 1.6s ease-in-out infinite; }
+@keyframes nudge { 50% { transform: translateY(3px); } }
+@media (min-width: 1024px) { .sig-steps { left: 1.5rem; right: 1.5rem; top: 6rem; } .sig-next { right: 1.5rem; bottom: 1.5rem; } }
+@media (max-width: 1023px) {
+  .sig-sticky { grid-template-rows: 44% 1fr; }
+  .sig-panel { padding: 1.1rem 1.3rem 1.2rem; gap: 0.7rem; align-content: start; }
+  .sig-label { display: none; }
+  .sig-script { font-size: 1.5rem; }
+  .sig-dish { gap: 0.45rem; }
+  .sig-dish h3 { font-size: 1.85rem; }
+  .sig-note { font-size: 0.86rem; -webkit-line-clamp: 2; }
+  .sig-price { font-size: 1.5rem; }
+  .sig-when { display: none; }
+  .sig-actions .btn { min-height: 2.6rem; padding: 0.55rem 1rem; }
+  .sig-steps { top: calc(4.6rem + 0.6rem); }
+}
+/* nav: one more link, keep it on one line */
+@media (min-width: 1001px) { .bar-nav { gap: 1.3rem; } }
+@media (min-width: 1001px) and (max-width: 1440px) { .bar-nav { gap: 0.95rem; } .bar-nav a { font-size: 0.62rem; letter-spacing: 0.14em; } }
+@media (min-width: 1001px) and (max-width: 1180px) { .bar-nav a[href='/#seen'] { display: none; } }

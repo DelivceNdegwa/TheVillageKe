@@ -1,6 +1,6 @@
 # The Village
 
-**Live site:** _add the Vercel link here after the first deploy_ (for example `https://thevillage-ke.vercel.app`)
+**Live site:** https://thevillage-ke.vercel.app
 
 Website for **The Village**, the rooftop restaurant on the third floor of Kilimani Mall, Tigoni Road, Nairobi.
 Breakfast, brunch, dinner and everything in between.
