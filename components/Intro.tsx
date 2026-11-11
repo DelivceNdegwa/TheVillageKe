@@ -59,7 +59,7 @@ export function Intro() {
       const r = Number(gsap.getProperty(knot.current, 'rotate')) || 0;
       tl = gsap.timeline({ onComplete: () => { document.documentElement.classList.remove('is-intro'); setDone(true); } });
       tl.to(knot.current, { rotate: Math.ceil(r / 90) * 90 + 90, duration: 0.8, ease: 'power3.out' })
-        .to('.intro-count', { autoAlpha: 0, y: -10, duration: 0.3 }, 0.1)
+        .to('.intro .load-bar', { autoAlpha: 0, duration: 0.3 }, 0.1)
         .to('.intro-word', { autoAlpha: 1, y: 0, duration: 0.6, ease: 'expo.out' }, 0.35)
         .to(box.current, { clipPath: 'inset(0 0 100% 0)', duration: 0.9, ease: 'power4.inOut' }, '+=0.35');
     };
@@ -80,7 +80,7 @@ export function Intro() {
       <svg ref={knot} viewBox="0 0 1000 1000" className="intro-knot" aria-hidden="true">
         <path d={EMBLEM_PATH} fill="#b89b68" />
       </svg>
-      <p className="intro-count" aria-hidden="true" style={{ "--p": `${pct}%` } as React.CSSProperties}>{String(pct).padStart(2, '0')}<span>%</span></p>
+      <div className="load-bar" aria-hidden="true" style={{ '--p': `${pct}%` } as React.CSSProperties}><i /></div>
       <p className="intro-word" aria-hidden="true">In every village…</p>
     </div>
   );

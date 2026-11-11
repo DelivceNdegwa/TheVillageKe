@@ -739,3 +739,16 @@ html.motion [data-rise] { visibility: hidden; }
 .intro { gap: 1.4rem; }
 .intro-count { position: static; translate: none; text-align: center; }
 .intro-word { position: absolute; left: 0; right: 0; top: auto; bottom: auto; margin-top: calc(min(42vw, 15rem) + 1.4rem); }
+/* the link for the part of the page you're in stays underlined */
+.bar-nav a[data-here]::after { transform: scaleX(1); transform-origin: left; }
+/* page change cover: turning knot and loading percentage */
+.veil-inner { display: grid; justify-items: center; gap: 1.4rem; }
+.veil-knot { width: min(36vw, 12rem); color: var(--brass); }
+/* loading bar: brass fills as the page loads, a soft light runs along it meanwhile */
+.load-bar { position: relative; width: min(14rem, 50vw); height: 2px; border-radius: 2px; background: rgba(216, 195, 154, 0.22); overflow: hidden; }
+.load-bar i { position: absolute; inset: 0; width: var(--p, 0%); background: linear-gradient(90deg, var(--brass), var(--brass-hi)); box-shadow: 0 0 0.8rem rgba(233, 207, 152, 0.7); transition: width 0.25s linear; }
+.load-bar::after { content: ''; position: absolute; top: 0; bottom: 0; width: 30%; background: linear-gradient(90deg, transparent, rgba(255, 244, 220, 0.85), transparent); animation: loadShine 1.4s ease-in-out infinite; }
+@keyframes loadShine { from { left: -30%; } to { left: 100%; } }
+.intro-count::after { content: none; }
+.load-bar { justify-self: center; }
+.load-bar { height: 3px; width: min(16rem, 56vw); background: rgba(216, 195, 154, 0.3); margin-top: 0.4rem; }

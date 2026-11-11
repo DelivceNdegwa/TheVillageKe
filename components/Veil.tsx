@@ -4,7 +4,7 @@ import gsap from 'gsap';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef } from 'react';
-import { Emblem } from './Emblem';
+import { EMBLEM_PATH } from '@/lib/emblem';
 import { reduced } from './SmoothScroll';
 
 // Page transition: an olive veil sweeps up while the knot turns a quarter at its centre,
@@ -16,18 +16,42 @@ export function Veil() {
   const path = usePathname();
   const veil = useRef<HTMLDivElement>(null);
   const knot = useRef<SVGSVGElement>(null);
+  const count = useRef<HTMLDivElement>(null);
   const pending = useRef(false);
+  const spin = useRef<gsap.core.Tween | null>(null);
+  const shown = useRef({ v: 0, target: 0 });
+
+  // the percentage follows a target: it creeps while the next page is fetched, then follows
+  // the real loading of that page's images
+  useEffect(() => {
+    const step = () => {
+      const s = shown.current;
+      s.v += (s.target - s.v) * 0.1;
+      if (count.current) {
+        count.current.style.setProperty('--p', `${s.v}%`);
+      }
+    };
+    gsap.ticker.add(step);
+    return () => gsap.ticker.remove(step);
+  }, []);
 
   useEffect(() => {
     cover = (href: string) => {
       const el = veil.current;
       if (!el || reduced()) { router.push(href); return; }
       pending.current = true;
+      shown.current = { v: 0, target: 0 };
+      spin.current?.kill();
       gsap.timeline()
         .set(el, { display: 'grid', clipPath: 'circle(0% at 50% 100%)' })
+        .set(knot.current, { rotate: 0, scale: 1, opacity: 1 })
+        .set(count.current, { autoAlpha: 1 })
         .to(el, { clipPath: 'circle(150% at 50% 100%)', duration: 0.75, ease: 'power3.inOut' })
-        .fromTo(knot.current, { rotate: -90, scale: 0.6, opacity: 0 }, { rotate: 0, scale: 1, opacity: 1, duration: 0.6, ease: 'expo.out' }, 0.3)
-        .add(() => router.push(href));
+        .add(() => {
+          spin.current = gsap.to(knot.current, { rotate: '+=360', duration: 2.4, ease: 'none', repeat: -1 });
+          gsap.to(shown.current, { target: 60, duration: 1.2, ease: 'power1.out' });
+          router.push(href);
+        });
     };
     return () => { cover = null; };
   }, [router]);
@@ -36,15 +60,38 @@ export function Veil() {
     const el = veil.current;
     if (!el || !pending.current) return;
     pending.current = false;
-    gsap.timeline()
-      .to(knot.current, { rotate: 90, scale: 1.4, opacity: 0, duration: 0.6, ease: 'power2.in' }, 0.15)
-      .to(el, { clipPath: 'circle(0% at 50% 0%)', duration: 0.8, ease: 'power3.inOut' }, 0.3)
-      .set(el, { display: 'none' });
+    // wait for the new page's first images, counting them in
+    const imgs = [...document.querySelectorAll<HTMLImageElement>('main img')].slice(0, 12);
+    const total = imgs.length + 1;
+    let loaded = 1;
+    const bump = () => { loaded++; shown.current.target = 60 + (40 * loaded) / total; };
+    imgs.forEach((im) => { if (im.complete) bump(); else { im.addEventListener('load', bump, { once: true }); im.addEventListener('error', bump, { once: true }); } });
+    shown.current.target = Math.max(shown.current.target, 60 + (40 * loaded) / total);
+    const started = performance.now();
+    const wait = () => {
+      const ready = shown.current.target >= 99.9 || performance.now() - started > 4000;
+      if (!ready) return;
+      gsap.ticker.remove(wait);
+      shown.current.target = 100;
+      gsap.delayedCall(0.45, () => {
+        spin.current?.kill();
+        gsap.timeline()
+          .to(count.current, { autoAlpha: 0, duration: 0.3 }, 0)
+          .to(knot.current, { rotate: '+=90', scale: 1.4, opacity: 0, duration: 0.6, ease: 'power2.in' }, 0.1)
+          .to(el, { clipPath: 'circle(0% at 50% 0%)', duration: 0.8, ease: 'power3.inOut' }, 0.3)
+          .set(el, { display: 'none' });
+      });
+    };
+    gsap.ticker.add(wait);
+    return () => gsap.ticker.remove(wait);
   }, [path]);
 
   return (
     <div ref={veil} className="veil" aria-hidden="true">
-      <Emblem className="veil-knot" />
+      <div className="veil-inner">
+        <span className="veil-knot-wrap"><svg ref={knot} viewBox="0 0 1000 1000" className="veil-knot"><path d={EMBLEM_PATH} fill="currentColor" /></svg></span>
+        <div ref={count} className="load-bar"><i /></div>
+      </div>
     </div>
   );
 }
