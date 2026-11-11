@@ -61,7 +61,7 @@ export function HeroFilm() {
       last = y;
       const p = (y - el.offsetTop) / Math.max(1, el.offsetHeight - innerHeight);
       if (p < 0.005) played = false; // back at the welcome: it may play again
-      if (played || !down || storyTourActive()) return;
+      if (played || !down || storyTourActive() || (window as unknown as { __noTour?: boolean }).__noTour) return;
       if (p > 0.005 && p < 0.6) { played = true; startStoryTour(0.8); }
     };
     addEventListener('scroll', on, { passive: true });

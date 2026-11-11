@@ -13,6 +13,7 @@ export function MenuBrowser({ courses }: { courses: Course[] }) {
   const [course, setCourse] = useState(courses[0].id);
   const [q, setQ] = useState('');
   const [active, setActive] = useState<string | null>(null);
+  const [callOpen, setCallOpen] = useState(false);
   const [peek, setPeek] = useState<{ photo: string; name: string } | null>(null);
   const list = useRef<HTMLDivElement>(null);
   const float = useRef<HTMLDivElement>(null);
@@ -135,7 +136,14 @@ export function MenuBrowser({ courses }: { courses: Course[] }) {
           {pic && <p>{pic.name}</p>}
         </div>
       </div>
-      <a className="mb-order" href={`tel:${site.tel}`}><Phone size={16} /> Call to order · {site.phone}</a>
+      <a className="mb-order" data-open={callOpen ? '' : undefined} href={`tel:${site.tel}`} aria-label={`Call ${site.phone} to order`}
+        onClick={(e) => {
+          // on touch screens the first tap shows the number, the second one calls
+          if (!callOpen && matchMedia('(hover: none)').matches) { e.preventDefault(); setCallOpen(true); setTimeout(() => setCallOpen(false), 5000); }
+        }}>
+        <Phone size={18} />
+        <span>Call to order · {site.phone}</span>
+      </a>
     </div>
   );
 }

@@ -803,3 +803,14 @@ html.motion [data-rise] { visibility: hidden; }
 .sig-coming-name { text-shadow: 0 0.1rem 0.3rem rgba(0, 0, 0, 0.9), 0 0.3rem 1.4rem rgba(0, 0, 0, 0.8); }
 .sig-coming::before { content: ''; position: absolute; inset: -40% -60% -20%; z-index: -1; background: radial-gradient(closest-side, rgba(10, 11, 8, 0.55), transparent); pointer-events: none; }
 @media (max-width: 1023px) { .sig-coming-plate { width: 7.5rem; } }
+/* menu call button: a small round phone on the left that opens to show the number */
+.mb-order { left: 1.2rem; right: auto; bottom: 1.2rem; height: 3.2rem; padding: 0; gap: 0; border-radius: 999px; overflow: hidden; display: inline-flex; align-items: center; max-width: 3.2rem; transition: max-width 0.6s var(--ease), background-color 0.3s, padding 0.6s var(--ease); }
+.mb-order svg { flex: 0 0 3.2rem; width: 3.2rem; padding: 0 0.95rem; }
+.mb-order span { white-space: nowrap; padding-right: 1.3rem; opacity: 0; transition: opacity 0.4s; }
+.mb-order:hover, .mb-order:focus-visible, .mb-order[data-open] { max-width: 24rem; }
+.mb-order:hover span, .mb-order:focus-visible span, .mb-order[data-open] span { opacity: 1; }
+@media (max-width: 760px) { .mb-order { left: 1rem; right: auto; justify-content: flex-start; } }
+/* call button sits bottom-right (thumb reach) and opens leftwards */
+.mb-order { left: auto; right: 1.2rem; flex-direction: row-reverse; }
+.mb-order span { padding-right: 0; padding-left: 1.3rem; }
+@media (max-width: 760px) { .mb-order { left: auto; right: 1rem; } }
