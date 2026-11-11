@@ -15,7 +15,7 @@ export function SmoothScroll() {
   const path = usePathname();
   useEffect(() => {
     if (reduced()) return;
-    const lenis = new Lenis({ lerp: 0.1, anchors: { offset: -90 } });
+    const lenis = new Lenis({ lerp: 0.1, anchors: { offset: 0 } });
     (window as unknown as { __lenis?: Lenis }).__lenis = lenis;
     lenis.on('scroll', ScrollTrigger.update);
     const tick = (t: number) => lenis.raf(t * 1000);
