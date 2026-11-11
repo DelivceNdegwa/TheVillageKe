@@ -705,3 +705,37 @@ html.motion [data-rise] { visibility: hidden; }
 }
 @media (max-width: 1023px) and (prefers-reduced-motion: no-preference) { .film { height: 340vh; } }
 .film-story-anchor { top: 0; }
+
+/* Hero: brighter photographs; the shade only sits right behind the words */
+.film-panels::after { background: linear-gradient(180deg, rgba(12, 13, 10, 0.25), transparent 22%, transparent 70%, rgba(12, 13, 10, 0.45)); }
+.film-panels::before { background: radial-gradient(40% 30% at 50% 50%, rgba(10, 11, 8, 0.55), rgba(10, 11, 8, 0.25) 60%, transparent 85%), linear-gradient(180deg, rgba(10, 11, 8, 0.45), transparent 14%); }
+.film-still { filter: brightness(1.12) saturate(1.05); }
+.film-mark { text-shadow: 0 0.2rem 1.2rem rgba(0, 0, 0, 0.55), 0 0 3rem rgba(0, 0, 0, 0.35); }
+
+/* nav links: no box on focus; keyboard focus shows the same brass underline as hover */
+.bar-nav a:focus, .bar-nav a:focus-visible, .bar-brand:focus, .bar-brand:focus-visible { outline: none; }
+.bar-nav a:focus-visible::after { transform: scaleX(1); transform-origin: left; }
+.bar-brand:focus-visible .wm-text { text-decoration: underline; text-decoration-color: var(--brass); text-underline-offset: 0.3em; }
+.intro-count { position: absolute; left: 50%; bottom: 14vh; translate: -50% 0; margin: 0; font-family: var(--mark); font-size: clamp(1.2rem, 1rem + 0.8vw, 1.7rem); letter-spacing: 0.12em; color: var(--brass-hi); font-variant-numeric: tabular-nums; }
+.intro-count span { font-size: 0.6em; margin-left: 0.15em; opacity: 0.8; }
+.intro-count::after { content: ''; display: block; width: 6rem; height: 1px; margin: 0.8rem auto 0; background: linear-gradient(90deg, var(--brass) var(--p, 0%), rgba(216, 195, 154, 0.25) var(--p, 0%)); }
+.intro-word { position: absolute; left: 0; right: 0; top: calc(50% + min(21vw, 7.5rem) + 1.2rem); text-align: center; }
+/* hero: a slightly wider soft shade so the tagline and buttons read on the brighter photos */
+.film-panels::before { background: radial-gradient(44% 40% at 50% 54%, rgba(10, 11, 8, 0.58), rgba(10, 11, 8, 0.28) 60%, transparent 88%), linear-gradient(180deg, rgba(10, 11, 8, 0.45), transparent 14%); }
+/* balance: side photos stay bright; the light plate behind the words and the strip under the nav are toned */
+.film-panel:nth-child(1) .film-still, .film-panel:nth-child(3) .film-still { filter: brightness(1.1) saturate(1.05); }
+.film-panel:nth-child(2) .film-still { filter: brightness(0.78) saturate(1.08); }
+.film-panels::before { background: radial-gradient(42% 44% at 50% 52%, rgba(10, 11, 8, 0.62), rgba(10, 11, 8, 0.32) 60%, transparent 90%), linear-gradient(180deg, rgba(10, 11, 8, 0.7), rgba(10, 11, 8, 0.25) 11%, transparent 18%); }
+.film-knot path { filter: drop-shadow(0 0.2rem 0.8rem rgba(0, 0, 0, 0.6)); }
+.film-actions .btn-line { background: rgba(14, 15, 11, 0.35); border-color: rgba(239, 232, 218, 0.7); }
+.film-where { color: #efe8da; }
+.stage-place { mix-blend-mode: normal; text-shadow: 0 0.1rem 0.6rem rgba(0, 0, 0, 0.7); }
+.bar:not(.is-solid) .bar-nav a, .bar:not(.is-solid) .wm-text { text-shadow: 0 0.1rem 0.8rem rgba(0, 0, 0, 0.6); }
+/* address line under the hero buttons: clearer */
+.film-where { font-size: 0.74rem; font-weight: 500; color: #fbf7ef; padding: 0.35rem 0.9rem; border-radius: 2px; background: rgba(14, 15, 11, 0.45); text-shadow: none; }
+.stage-place { color: #fbf7ef; }
+.stage-place span { color: #e2d6bd; }
+/* splash: the percentage sits centred just under the turning knot, and the words take its place */
+.intro { gap: 1.4rem; }
+.intro-count { position: static; translate: none; text-align: center; }
+.intro-word { position: absolute; left: 0; right: 0; top: auto; bottom: auto; margin-top: calc(min(42vw, 15rem) + 1.4rem); }
