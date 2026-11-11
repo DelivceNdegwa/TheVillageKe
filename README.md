@@ -56,7 +56,8 @@ No environment variables are needed yet.
 1. In Vercel, choose **Add New → Project** and import `DelivceNdegwa/TheVillageKe`.
 2. Leave the defaults (Framework: Next.js, Build command `next build`, Output: automatic).
 3. Deploy. Every push to `main` redeploys automatically.
-4. Put the live URL at the top of this README and in `lib/site.ts` (`url`), and add the custom domain (thevillage.ke) under **Settings → Domains** when ready.
+4. In the project, open **Analytics** and **Speed Insights** and click **Enable** (the code is already in the site).
+5. Put the live URL at the top of this README and in `lib/site.ts` (`url`), and add the custom domain (thevillage.ke) under **Settings → Domains** when ready.
 
 ## Where the content lives
 
