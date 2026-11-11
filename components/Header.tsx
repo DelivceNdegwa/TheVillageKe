@@ -11,7 +11,7 @@ const links = [
   { href: '/#story', label: 'Our story' },
   { href: '/#table', label: 'Signature plates' },
   { href: '/#day', label: 'A day here' },
-  { href: '/#seen', label: 'Seen at The Village' },
+  { href: '/#seen', label: 'Posts' },
   { href: '/menu', label: 'Menu' },
   { href: '/#visit', label: 'Visit' },
 ];
