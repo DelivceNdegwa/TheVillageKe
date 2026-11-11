@@ -814,3 +814,7 @@ html.motion [data-rise] { visibility: hidden; }
 .mb-order { left: auto; right: 1.2rem; flex-direction: row-reverse; }
 .mb-order span { padding-right: 0; padding-left: 1.3rem; }
 @media (max-width: 760px) { .mb-order { left: auto; right: 1rem; } }
+.stage { transition: opacity 0.4s; }
+.stage[data-off] { opacity: 0; }
+html { background: #232b1d; }
+.foot { background: var(--moss); }

@@ -42,7 +42,14 @@ function Room({ photos, current }: { photos: string[]; current: React.MutableRef
   const textures = useTexture(photos.map((p) => `/img/${p}.webp`));
   const map = useMemo(() => Object.fromEntries(photos.map((p, i) => [p, textures[i]])), [photos, textures]);
   textures.forEach((t) => { t.colorSpace = THREE.SRGBColorSpace; });
-  const { size } = useThree();
+  const { size, invalidate } = useThree();
+  // draw only when something changes: a new room, or the page scrolling (for the slow drift)
+  useEffect(() => {
+    const on = () => invalidate();
+    addEventListener('scroll', on, { passive: true });
+    const iv = setInterval(() => { if (current.current !== state.current.to || state.current.k < 1) invalidate(); }, 100);
+    return () => { removeEventListener('scroll', on); clearInterval(iv); };
+  }, [invalidate, current]);
   const state = useRef({ from: current.current, to: current.current, k: 1 });
   const mat = useMemo(() => new THREE.ShaderMaterial({
     vertexShader: vertex,
@@ -58,7 +65,8 @@ function Room({ photos, current }: { photos: string[]; current: React.MutableRef
     const s = state.current;
     if (current.current !== s.to) state.current = { from: s.to, to: current.current, k: 0 };
     const now = state.current;
-    now.k = Math.min(1, now.k + dt / 1.8);
+    now.k = Math.min(1, now.k + Math.min(dt, 0.05) / 1.8);
+    if (now.k < 1) invalidate();
     const a = map[now.from] ?? textures[0];
     const b = map[now.to] ?? textures[0];
     const u = mat.uniforms;
@@ -80,7 +88,7 @@ export default function Backdrop({ photos, current }: { photos: string[]; curren
   const ok = useRef(true);
   useEffect(() => { ok.current = !matchMedia('(prefers-reduced-motion: reduce)').matches; }, []);
   return (
-    <Canvas dpr={[1, 1.25]} gl={{ antialias: false, alpha: false, powerPreference: 'low-power' }} frameloop="always">
+    <Canvas dpr={[1, 1.25]} gl={{ antialias: false, alpha: false, powerPreference: 'low-power' }} frameloop="demand">
       <Suspense fallback={null}><Room photos={photos} current={current} /></Suspense>
     </Canvas>
   );

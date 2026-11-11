@@ -30,7 +30,12 @@ export function Stage() {
       });
     }, { rootMargin: '-48% 0px -48% 0px' });
     els.forEach((e) => io.observe(e));
-    return () => io.disconnect();
+    // once the footer arrives the room steps aside, so nothing shows behind it
+    const stage = document.querySelector<HTMLElement>('.stage');
+    const fo = new IntersectionObserver(([e]) => { stage?.toggleAttribute('data-off', e.isIntersecting); }, { rootMargin: '0px 0px -30% 0px' });
+    const foot = document.querySelector('.foot');
+    if (foot) fo.observe(foot);
+    return () => { io.disconnect(); fo.disconnect(); };
   }, []);
 
   return (
