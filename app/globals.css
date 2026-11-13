@@ -966,3 +966,9 @@ html { background: #232b1d; }
 .wm-emblem path, .foot-knot path, .fm-knot path { fill: none; stroke: currentColor; stroke-width: 1.6px; vector-effect: non-scaling-stroke; }
 .fm-knot path { stroke-width: 2.2px; }
 .intro-knot path, .veil-knot path { fill: none; stroke: var(--brass); stroke-width: 2.4px; vector-effect: non-scaling-stroke; }
+
+/* the bar's knot turns a full circle on each new section, so it always rests the same way up as the footer's */
+.bar-brand .wm-emblem { transform: rotate(calc(var(--turn, 0) * 360deg)); }
+.bar-brand:hover .wm-emblem { transform: rotate(calc((var(--turn, 0) + 1) * 360deg)); }
+/* the knot in the big sign-off, a touch larger */
+.fm-knot-wrap { width: 0.84em; height: 0.84em; }
