@@ -48,6 +48,7 @@ export function HeroFilm() {
     if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     type L = { scrollTo: (y: number, o?: object) => void };
     let pulled = false;
+    let raised = true; // only after reaching "A day here" does scrolling up glide home
     let last = scrollY;
     let busy = false;
     const stop = () => { busy = false; };
@@ -57,10 +58,21 @@ export function HeroFilm() {
       last = y;
       const p = (y - el.offsetTop) / Math.max(1, el.offsetHeight - innerHeight);
       if (p < 0.05) pulled = false; // back at the welcome: it may carry on again
-      if (pulled || busy || !down || (window as unknown as { __noTour?: boolean }).__noTour) return;
+      const dayEl = document.getElementById('day');
+      const dayTop = dayEl ? dayEl.getBoundingClientRect().top + y : Infinity;
+      if (y >= dayTop - 8) raised = false; // back in "A day here": scrolling up may glide home again
+      if (busy || (window as unknown as { __noTour?: boolean }).__noTour) return;
+      const lenis = (window as unknown as { __lenis?: L }).__lenis;
+      // heading back up out of "A day here" into the hero: glide all the way up to the welcome
+      if (!down && !raised && y > el.offsetTop + 40 && y < dayTop - 30) {
+        if (!lenis) return;
+        raised = true; busy = true; pulled = true;
+        lenis.scrollTo(el.offsetTop, { duration: 1.2, lock: true, force: true, easing: (t: number) => 1 - Math.pow(1 - t, 3), onComplete: stop });
+        return;
+      }
+      if (pulled || !down) return;
       if (p > 0.62 && p < 1) {
         const day = document.getElementById('day');
-        const lenis = (window as unknown as { __lenis?: L }).__lenis;
         if (!day || !lenis) return;
         pulled = true; busy = true;
         lenis.scrollTo(day.getBoundingClientRect().top + scrollY, { duration: 1.2, lock: true, force: true, easing: (t: number) => 1 - Math.pow(1 - t, 3), onComplete: stop });

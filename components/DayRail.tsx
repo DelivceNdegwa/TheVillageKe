@@ -203,7 +203,8 @@ export function DayRail({ moments }: { moments: Moment[] }) {
               <li key={m.id} className="moment" style={{ '--tone': m.tone, '--m-ink': c.ink, '--m-soft': c.soft, '--m-time': c.time } as React.CSSProperties}>
                 <div className="moment-photo" onPointerMove={tilt} onPointerLeave={untilt}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/img/${m.photo}.webp`} alt={m.alt} loading="lazy" />
+                  {/* eager: they wait off to the side, where the browser's lazy loading would start them too late */}
+                  <img src={`/img/${m.photo}.webp`} alt={m.alt} loading="eager" decoding="async" />
                   <i className="moment-glare" aria-hidden="true" />
                 </div>
                 <div className="moment-copy">

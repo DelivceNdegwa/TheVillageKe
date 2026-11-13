@@ -54,7 +54,10 @@ export function SmoothScroll() {
     }
     lenis ? lenis.scrollTo(0, { immediate: true }) : window.scrollTo(0, 0);
     const t = setTimeout(() => ScrollTrigger.refresh(), 300);
-    return () => clearTimeout(t);
+    // measure again once every photo and font is in, so pinned sections start and end in the right place
+    const loaded = () => ScrollTrigger.refresh();
+    if (document.readyState !== 'complete') addEventListener('load', loaded, { once: true });
+    return () => { clearTimeout(t); removeEventListener('load', loaded); };
   }, [path]);
   return null;
 }
