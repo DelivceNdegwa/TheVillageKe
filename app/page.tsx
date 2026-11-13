@@ -114,26 +114,18 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="res-band" aria-labelledby="res-band-title">
-        <div className="wrap res-band-in">
-          <div>
-            <p className="res-band-k">Your table is waiting</p>
-            <h2 id="res-band-title" data-rise>Make a <em>reservation</em></h2>
-            <p data-rise="0.1">Choose your day, your time and where you would like to sit: by the windows, in a brass booth or the private room. It takes a minute, and we confirm on WhatsApp.</p>
-          </div>
-          <div className="res-band-do" data-rise="0.15">
-            <Go className="btn btn-brass" href="/reserve">Make a reservation</Go>
-            <a className="btn btn-line" href={`tel:${site.tel}`}>Call {site.phone}</a>
-          </div>
-        </div>
-      </section>
 
 
       <section id="visit" className="visit" data-room="room-day" data-place="Third floor, Kilimani Mall" aria-labelledby="visit-title">
         <div className="wrap visit-grid">
           <div>
+            <p className="visit-k" data-rise>Your table is waiting</p>
             <h2 id="visit-title" data-rise>Contact <em>us</em></h2>
             <p className="visit-lead" data-rise="0.1">Call or message us, or come up to the rooftop: third floor, Kilimani Mall. {site.hours}.</p>
+            <div className="visit-do" data-rise="0.15">
+              <Go className="btn btn-brass" href="/reserve">Make a reservation</Go>
+              <a className="btn btn-line-dark" href={`tel:${site.tel}`}>Call {site.phone}</a>
+            </div>
           </div>
           <ul className="visit-list">
             <li data-rise><Pin /><div><b>Kilimani Mall, 3rd floor (F31)</b><span>Tigoni Road, Kilimani, Nairobi</span><a href={site.maps} target="_blank" rel="noopener noreferrer">Directions <Arrow size={16} /></a></div></li>
