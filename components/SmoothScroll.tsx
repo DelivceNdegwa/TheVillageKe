@@ -13,6 +13,10 @@ export const reduced = () => typeof window !== 'undefined' && matchMedia('(prefe
 // Lenis smooth scrolling, kept in step with GSAP's ScrollTrigger
 export function SmoothScroll() {
   const path = usePathname();
+  // keep photos and site files on the device for quick return visits (production only)
+  useEffect(() => {
+    if (process.env.NODE_ENV === 'production' && 'serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+  }, []);
   useEffect(() => {
     if (reduced()) return;
     const lenis = new Lenis({ lerp: 0.1, anchors: { offset: 0 } });

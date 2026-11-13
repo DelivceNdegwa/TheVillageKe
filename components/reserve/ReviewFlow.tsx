@@ -1,10 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { EMBLEM_PATH } from '@/lib/emblem';
 import { site } from '@/lib/site';
 import { waLink } from '@/lib/whatsapp';
 import { Chips, Flow, Next, type Step, useFlow } from './Flow';
+import { Knots, verdict } from './Knots';
 import { WaIcon } from './ReserveExperience';
 
 // The shape a review is kept in, ready to be saved to the database later
@@ -12,7 +12,6 @@ export type Review = { food: number; service: number; room: number; liked: strin
 
 const liked = ['The food', 'The coffee', 'The service', 'The room', 'The booths', 'The view', 'Value for money', 'The Somali dishes'];
 const whens = ['Today', 'Yesterday', 'This week', 'Earlier'];
-const verdict = ['', 'Poor', 'Fair', 'Good', 'Very good', 'Exceptional'];
 
 export const reviewText = (r: Review) => [
   `Hello The Village, a review of my visit${r.when ? ` (${r.when.toLowerCase()})` : ''}.`,
@@ -108,26 +107,3 @@ export function ReviewFlow() {
     </div>
   );
 }
-
-// ratings in their own knot, filled in brass
-function Knots({ value, onPick, small, label }: { value: number; onPick?: (n: number) => void; small?: boolean; label?: string }) {
-  const [hover, setHover] = useState(0);
-  const shown = hover || value;
-  if (small) return <span className="knots knots-s" aria-label={value ? `${value} of 5` : 'Not rated'}>{[1, 2, 3, 4, 5].map((n) => <Knot key={n} on={n <= value} />)}</span>;
-  return (
-    <div className="knots-wrap">
-      <div className="knots" role="radiogroup" aria-label={label} onMouseLeave={() => setHover(0)}>
-        {[1, 2, 3, 4, 5].map((n) => (
-          <button key={n} type="button" role="radio" aria-checked={value === n} aria-label={`${n} of 5, ${verdict[n]}`} onMouseEnter={() => setHover(n)} onFocus={() => setHover(n)} onBlur={() => setHover(0)} onClick={() => onPick?.(n)} data-on={n <= shown ? '' : undefined}>
-            <Knot on={n <= shown} />
-          </button>
-        ))}
-      </div>
-      <p className="knots-word" aria-hidden="true">{verdict[shown] || ' '}</p>
-    </div>
-  );
-}
-
-const Knot = ({ on }: { on: boolean }) => (
-  <svg viewBox="0 0 1000 1000" aria-hidden="true" data-on={on ? '' : undefined}><path d={EMBLEM_PATH} /></svg>
-);

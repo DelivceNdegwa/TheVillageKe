@@ -41,7 +41,7 @@ export function DayRail({ moments }: { moments: Moment[] }) {
       const dist = () => t.scrollWidth - innerWidth;
       const first = inkFor(moments[0].tone);
       gsap.set(inner, { backgroundColor: moments[0].tone, '--day-ink': first.ink, '--day-soft': first.soft, '--day-time': first.time });
-      const items = [...t.querySelectorAll<HTMLElement>('.moment')];
+      const items = [...t.querySelectorAll<HTMLElement>('.moment:not(.day-end)')];
       // the hour is read from where each moment sits on screen, so clock and pictures agree
       const readHour = () => {
         const mid = innerWidth / 2;
@@ -87,7 +87,7 @@ export function DayRail({ moments }: { moments: Moment[] }) {
     });
     // phones: the day runs top to bottom; the time rail and clock stay on screen beside it
     mm.add('(max-width: 1023px) and (prefers-reduced-motion: no-preference)', () => {
-      const items = [...t.querySelectorAll<HTMLElement>('.moment')];
+      const items = [...t.querySelectorAll<HTMLElement>('.moment:not(.day-end)')];
       const DARK_INK = inkFor('#efe8da');
       const LIGHT_INK = inkFor('#232b1d');
       const lum = (c: string) => {
@@ -143,7 +143,7 @@ export function DayRail({ moments }: { moments: Moment[] }) {
   const jump = (i: number) => {
     const s = st.current;
     const t = track.current;
-    const m = t?.querySelectorAll<HTMLElement>('.moment')[i];
+    const m = t?.querySelectorAll<HTMLElement>('.moment:not(.day-end)')[i];
     if (!t || !m) return;
     const lenisP = (window as unknown as { __lenis?: { scrollTo: (y: number | HTMLElement, o?: object) => void } }).__lenis;
     if (!s) { const y = m.getBoundingClientRect().top + scrollY - innerHeight * 0.1; lenisP ? lenisP.scrollTo(y, { duration: 1.4 }) : scrollTo({ top: y, behavior: 'smooth' }); return; }
@@ -215,6 +215,14 @@ export function DayRail({ moments }: { moments: Moment[] }) {
               </li>
             );
           })}
+          <li className="moment day-end" style={{ '--tone': '#232b1d', '--m-ink': '#efe8da', '--m-soft': '#cfc6b2', '--m-time': '#d9c398' } as React.CSSProperties}>
+            <div className="moment-copy">
+              <p className="moment-time">Any hour</p>
+              <h3>Take a tour</h3>
+              <p>Walk the room before you come: the windows, the booths, the private room, morning to late.</p>
+              <Go className="btn btn-brass" href="/reserve#tour">Take a tour</Go>
+            </div>
+          </li>
         </ol>
       </div>
     </section>

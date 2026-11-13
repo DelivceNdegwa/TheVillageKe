@@ -1,37 +1,47 @@
 'use client';
 
 import gsap from 'gsap';
+import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { type Part, partNames } from '@/lib/hours';
+import { type Fit, type Spot, pick, sceneById, scenes, zoneById } from '@/lib/tour';
 import { Arrow } from '../Icons';
 import { reduced } from '../SmoothScroll';
-import { type Light, sceneById, scenes, zoneById } from '@/lib/tour';
+import { Knots } from './Knots';
+import type { PanoHandle } from './Pano';
+
+const Pano = dynamic(() => import('./Pano').then((m) => m.Pano), { ssr: false });
 
 // The virtual tour: stand in each part of the room, drag (or use the arrows) to look
 // around, step through the white rings to walk on, and tap a brass ring to choose that
 // table. The plan in the corner shows where you are standing and which way you face.
-export function Tour({ light, setLight, chosen, onChoose, start }: {
-  light: Light;
-  setLight: (l: Light) => void;
+export function Tour({ part, setPart, chosen, onChoose, onContinue, fits, start }: {
+  part: Part;
+  setPart: (p: Part) => void;
   chosen?: string;
   onChoose: (zone: string) => void;
+  onContinue: () => void;
+  fits?: Fit[]; // how well each place suits the booking so far
   start?: string;
 }) {
   const [sceneId, setSceneId] = useState(start ?? 'arrival');
   const [shotIdx, setShotIdx] = useState(0);
   const [peek, setPeek] = useState<string | null>(null);
+  const [note, setNote] = useState<{ label: string; text: string } | null>(null);
   const view = useRef<HTMLDivElement>(null);
   const pan = useRef<HTMLDivElement>(null);
   const move = useRef<HTMLDivElement>(null);
+  const pano = useRef<PanoHandle>(null);
   const pos = useRef({ x: 0, y: 0, tx: 0, ty: 0, maxX: 0, maxY: 0 });
   const busy = useRef(false);
 
   useEffect(() => { if (start) setSceneId(start); }, [start]);
+  // areas with no photos of their own yet are not on the walk (they can still be chosen in booking)
 
   const scene = sceneById(sceneId);
-  const inLight = scene.shots.filter((s) => s.light === light);
-  const shots = inLight.length ? inLight : scene.shots;
+  const { list: shots, exact } = pick(scene.shots, part);
   const shot = shots[Math.min(shotIdx, shots.length - 1)];
-  const fallback = !inLight.length;
+  const fitOf = (z: string) => fits?.find((f) => f.zone.id === z);
 
   // size the photo a little wider than the window so there is room to look around
   const measure = useCallback((recentre: boolean) => {
@@ -52,10 +62,11 @@ export function Tour({ light, setLight, chosen, onChoose, start }: {
   useEffect(() => {
     const P = pos.current;
     const tick = () => {
+      if (!pan.current) return;
       P.tx = Math.min(0, Math.max(-P.maxX, P.tx));
       P.ty = Math.min(0, Math.max(-P.maxY, P.ty));
       P.x += (P.tx - P.x) * 0.14; P.y += (P.ty - P.y) * 0.14;
-      if (pan.current) pan.current.style.translate = `${P.x}px ${P.y}px`;
+      pan.current.style.translate = `${P.x}px ${P.y}px`;
     };
     gsap.ticker.add(tick);
     const ro = new ResizeObserver(() => measure(false));
@@ -63,28 +74,30 @@ export function Tour({ light, setLight, chosen, onChoose, start }: {
     return () => { gsap.ticker.remove(tick); ro.disconnect(); };
   }, [measure]);
 
-  // drag to look around; on touch only sideways, so the page still scrolls
+  // drag to look around a flat photo; on touch only sideways, so the page still scrolls
   useEffect(() => {
     const v = view.current;
     if (!v) return;
     let drag: { x: number; y: number; px: number; py: number; touch: boolean } | null = null;
     const down = (e: PointerEvent) => {
-      if ((e.target as HTMLElement).closest('button')) return;
+      if ((e.target as HTMLElement).closest('button') || !pan.current) return;
+      e.preventDefault();
       drag = { x: e.clientX, y: e.clientY, px: pos.current.tx, py: pos.current.ty, touch: e.pointerType === 'touch' };
       v.setPointerCapture(e.pointerId); v.dataset.drag = '';
     };
-    const move = (e: PointerEvent) => {
+    const mv = (e: PointerEvent) => {
       if (!drag) return;
       pos.current.tx = drag.px + (e.clientX - drag.x) * 1.2;
       if (!drag.touch) pos.current.ty = drag.py + (e.clientY - drag.y) * 1.2;
     };
     const up = () => { drag = null; delete v.dataset.drag; };
-    v.addEventListener('pointerdown', down); v.addEventListener('pointermove', move);
+    v.addEventListener('pointerdown', down); v.addEventListener('pointermove', mv);
     v.addEventListener('pointerup', up); v.addEventListener('pointercancel', up);
-    return () => { v.removeEventListener('pointerdown', down); v.removeEventListener('pointermove', move); v.removeEventListener('pointerup', up); v.removeEventListener('pointercancel', up); };
+    return () => { v.removeEventListener('pointerdown', down); v.removeEventListener('pointermove', mv); v.removeEventListener('pointerup', up); v.removeEventListener('pointercancel', up); };
   }, []);
 
   const look = (dx: number, dy: number) => {
+    if (shot.pano) { pano.current?.look(dx, dy); return; }
     const v = view.current;
     if (!v) return;
     pos.current.tx += dx * v.clientWidth * 0.12;
@@ -95,9 +108,9 @@ export function Tour({ light, setLight, chosen, onChoose, start }: {
   const walk = (to: string, from?: HTMLElement) => {
     if (busy.current || to === sceneId) return;
     const p = move.current, v = view.current;
+    setPeek(null); setNote(null);
     let origin = '50% 50%';
     if (from && v) { const a = from.getBoundingClientRect(), r = v.getBoundingClientRect(); origin = `${a.left + a.width / 2 - r.left}px ${a.top + a.height / 2 - r.top}px`; }
-    setPeek(null);
     if (!p || reduced()) { setSceneId(to); setShotIdx(0); return; }
     busy.current = true;
     gsap.timeline({ onComplete: () => { busy.current = false; } })
@@ -113,8 +126,35 @@ export function Tour({ light, setLight, chosen, onChoose, start }: {
     gsap.timeline().to(p, { opacity: 0, duration: 0.25 }).add(() => setShotIdx(i)).to(p, { opacity: 1, duration: 0.45, delay: 0.05 });
   };
 
-  const seatsHere = [...new Set(shot.spots.filter((s) => s.kind === 'seat').map((s) => (s as { zone: string }).zone))];
+  const ring = (s: Spot, i: number, inPano = false) => {
+    const style = inPano ? undefined : { left: `${s.x}%`, top: `${s.y}%` };
+    const cls = inPano ? ' ring-pano' : '';
+    if (s.kind === 'seat') {
+      return (
+        <button key={`${shot.src}${i}`} type="button" className={`ring ring-seat${cls}`} data-chosen={chosen === s.zone ? '' : undefined} style={style}
+          onClick={() => { setNote(null); setPeek(s.zone); }} aria-label={`${zoneById(s.zone)?.name}: see this table`}>
+          <i /><span>{zoneById(s.zone)?.name}</span>
+        </button>
+      );
+    }
+    if (s.kind === 'note') {
+      return (
+        <button key={`${shot.src}${i}`} type="button" className={`ring ring-seat ring-note${cls}`} style={style} onClick={() => { setPeek(null); setNote(s); }} aria-label={s.label}>
+          <i /><span>{s.label}</span>
+        </button>
+      );
+    }
+    return (
+      <button key={`${shot.src}${i}`} type="button" className={`ring ring-go${cls}`} style={style} onClick={(e) => walk(s.to, e.currentTarget)} aria-label={s.label}>
+        <i><Arrow size={16} dir="up" /></i><span>{s.label}</span>
+      </button>
+    );
+  };
+
+  const seatsHere = [...new Set(shot.spots.flatMap((s) => (s.kind === 'seat' ? [s.zone] : [])))];
   const peekZone = zoneById(peek ?? undefined);
+  const peekFit = peek ? fitOf(peek) : undefined;
+  const lightWord = shot.light === 'day' ? 'Daylight photo' : 'Evening photo';
 
   return (
     <div className="tour">
@@ -122,6 +162,7 @@ export function Tour({ light, setLight, chosen, onChoose, start }: {
         <div
           ref={view}
           className="tour-view"
+          data-pano={shot.pano ? '' : undefined}
           tabIndex={0}
           role="group"
           aria-roledescription="virtual tour"
@@ -132,29 +173,26 @@ export function Tour({ light, setLight, chosen, onChoose, start }: {
           }}
         >
           <div ref={move} className="tour-move">
-          <div ref={pan} className="tour-pan">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img key={shot.src} src={shot.src} alt={shot.alt} draggable={false} onLoad={() => measure(true)} ref={(el) => { if (el?.complete) requestAnimationFrame(() => measure(true)); }} />
-            {shot.spots.map((s, i) => (s.kind === 'seat'
-              ? (
-                <button key={`${shot.src}${i}`} type="button" className="ring ring-seat" data-chosen={chosen === s.zone ? '' : undefined} style={{ left: `${s.x}%`, top: `${s.y}%` }}
-                  onClick={() => setPeek(s.zone)} aria-label={`${zoneById(s.zone)?.name}: see this table`}>
-                  <i /><span>{zoneById(s.zone)?.name}</span>
-                </button>
-              ) : (
-                <button key={`${shot.src}${i}`} type="button" className="ring ring-go" style={{ left: `${s.x}%`, top: `${s.y}%` }} onClick={(e) => walk(s.to, e.currentTarget)} aria-label={s.label}>
-                  <i><Arrow size={16} dir="up" /></i><span>{s.label}</span>
-                </button>
-              )))}
-          </div>
+            {shot.embed ? (
+              <iframe key={shot.embed} className="tour-embed" src={shot.embed} title={shot.alt} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
+            ) : shot.pano ? (
+              <Pano key={shot.src} ref={pano} src={shot.src} spots={shot.spots} renderSpot={(s, i) => ring(s, i, true)} still={reduced()} />
+            ) : (
+              <div ref={pan} className="tour-pan">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img key={shot.src} src={shot.src} alt={shot.alt} draggable={false} onLoad={() => measure(true)} ref={(el) => { if (el?.complete) requestAnimationFrame(() => measure(true)); }} />
+                {shot.spots.map((s, i) => ring(s, i))}
+              </div>
+            )}
           </div>
 
           <div className="tour-hud">
             <p className="tour-where"><small>You are</small>{scene.id === 'arrival' ? 'At the entrance' : scene.name}</p>
-            {fallback && <p className="tour-note">{light === 'evening' ? 'No evening photo of this spot yet; showing daylight' : 'Showing this spot after dark'}</p>}
+            <p className="tour-note">{shot.embed ? 'Google Street View, 360°' : scene.sample ? '360° sample, not The Village' : exact ? lightWord : `${lightWord}; none for the ${partNames[part].toLowerCase()} yet`}</p>
           </div>
 
-          <div className="tour-pad" aria-label="Look around">
+          {shot.embed && <button type="button" className="btn btn-brass tour-in" onClick={() => walk('arrival')}>Go up to The Village <Arrow size={16} /></button>}
+          <div className="tour-pad" aria-label="Look around" hidden={Boolean(shot.embed)}>
             <button type="button" onClick={() => look(1, 0)} aria-label="Look left"><Arrow size={16} dir="left" /></button>
             <button type="button" onClick={() => look(0, 1)} aria-label="Look up"><Arrow size={16} dir="up" /></button>
             <button type="button" onClick={() => look(0, -1)} aria-label="Look down"><Arrow size={16} dir="down" /></button>
@@ -171,6 +209,7 @@ export function Tour({ light, setLight, chosen, onChoose, start }: {
             <div className="tour-peek" role="dialog" aria-label={peekZone.name}>
               <p className="tour-peek-k">Table</p>
               <h3>{peekZone.name}</h3>
+              {peekFit && <p className="fit"><Knots small value={peekFit.score} title={`Fit for your booking: ${peekFit.score} of 5`} /><span>{peekFit.reasons.join(' · ') || 'Fit for your booking'}</span></p>}
               <p>{peekZone.blurb}</p>
               <div className="tour-peek-do">
                 <button type="button" className="btn btn-brass" onClick={() => { onChoose(peekZone.id); setPeek(null); }}>
@@ -180,38 +219,50 @@ export function Tour({ light, setLight, chosen, onChoose, start }: {
               </div>
             </div>
           )}
+          {note && (
+            <div className="tour-peek" role="dialog" aria-label={note.label}>
+              <p className="tour-peek-k">Sample</p>
+              <h3>{note.label}</h3>
+              <p>{note.text}</p>
+              <div className="tour-peek-do"><button type="button" className="tour-peek-x" onClick={() => setNote(null)}>Close</button></div>
+            </div>
+          )}
         </div>
 
         <aside className="tour-side">
-          <div className="tour-light" role="group" aria-label="Light">
-            <button type="button" aria-pressed={light === 'day'} onClick={() => setLight('day')}>Daylight</button>
-            <button type="button" aria-pressed={light === 'evening'} onClick={() => setLight('evening')}>After dark</button>
+          <div className="tour-light" role="group" aria-label="See it in the">
+            {(Object.keys(partNames) as Part[]).map((p) => <button key={p} type="button" aria-pressed={part === p} onClick={() => setPart(p)}>{partNames[p]}</button>)}
           </div>
           <h3 className="tour-name">{scene.id === 'arrival' ? 'The entrance' : scene.name}</h3>
           <p className="tour-blurb">{scene.blurb}</p>
+          {scene.sample && <p className="tour-credit">{scene.sample}</p>}
 
-          <Plan current={scene.id} onGo={(id) => walk(id)} />
+          {!scene.sample && !scene.outside && <Plan current={scene.id} onGo={(id) => walk(id)} />}
 
           {seatsHere.length > 0 && (
             <div className="tour-seats">
-              <p className="tour-k">Tables in view</p>
-              {seatsHere.map((z) => (
-                <button key={z} type="button" className="tour-seat" data-chosen={chosen === z ? '' : undefined} onClick={() => onChoose(z)}>
-                  <span>{zoneById(z)?.name}</span><em>{chosen === z ? 'Chosen' : 'Choose'}</em>
-                </button>
-              ))}
+              <p className="tour-k">Tables in view{fits ? ', and how they suit you' : ''}</p>
+              {seatsHere.map((z) => {
+                const f = fitOf(z);
+                return (
+                  <button key={z} type="button" className="tour-seat" data-chosen={chosen === z ? '' : undefined} onClick={() => onChoose(z)}>
+                    <span>{zoneById(z)?.name}{f && <Knots small value={f.score} title={`Fit for you: ${f.score} of 5`} />}</span><em>{chosen === z ? 'Chosen' : 'Choose'}</em>
+                  </button>
+                );
+              })}
             </div>
           )}
+          <button type="button" className="btn btn-brass tour-go" onClick={onContinue}>{chosen ? 'Continue to booking' : 'Skip to booking'} <Arrow size={16} /></button>
         </aside>
       </div>
 
       <nav className="tour-strip" aria-label="Areas of the room">
         {scenes.map((sc) => {
-          const th = sc.shots.find((s) => s.light === light) ?? sc.shots[0];
+          const th = pick(sc.shots, part).list[0];
           return (
-            <button key={sc.id} type="button" aria-current={sc.id === scene.id ? 'true' : undefined} onClick={() => walk(sc.id)}>
+            <button key={sc.id} type="button" aria-current={sc.id === scene.id ? 'true' : undefined} onClick={() => walk(sc.id)} data-sample={sc.sample ? '' : undefined}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={th.src} alt="" loading="lazy" />
+              {th.embed ? <span className="tour-strip-street" aria-hidden="true">360°</span> : <img src={sc.sample ? '/img/pano-thumb.webp' : th.src} alt="" loading="lazy" />}
               <span>{sc.id === 'arrival' ? 'Entrance' : sc.name}</span>
             </button>
           );
@@ -238,7 +289,7 @@ function Plan({ current, onGo }: { current: string; onGo: (id: string) => void }
         <path d="M30 150h40" className="plan-door" />
         <text x="50" y="145" textAnchor="middle">Way in</text>
         <path d={`M${here.x} ${here.y}l42 -16a45 45 0 0 1 0 32z`} className="plan-cone" transform={`rotate(${here.heading} ${here.x} ${here.y})`} />
-        {scenes.map((sc) => (
+        {scenes.filter((sc) => !sc.sample && !sc.outside).map((sc) => (
           <g key={sc.id} className="plan-pin" data-here={sc.id === current ? '' : undefined} onClick={() => onGo(sc.id)} role="button" tabIndex={-1} aria-label={sc.name}>
             <circle cx={sc.plan.x} cy={sc.plan.y} r={sc.id === current ? 6 : 4.5} />
           </g>

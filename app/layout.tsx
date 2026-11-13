@@ -23,7 +23,9 @@ export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: { default: 'The Village | Rooftop restaurant in Kilimani, Nairobi', template: '%s | The Village' },
   description: 'Breakfast, brunch, dinner and everything in between, on the rooftop of Kilimani Mall. Somali heritage meets contemporary dining.',
-  openGraph: { type: 'website', siteName: site.name, locale: 'en_KE' },
+  openGraph: { type: 'website', siteName: site.name, locale: 'en_KE', images: [{ url: '/og.jpg', width: 1200, height: 630, alt: 'The Village dining room at dusk, Kilimani Mall rooftop' }] },
+  twitter: { card: 'summary_large_image', images: ['/og.jpg'] },
+  alternates: { canonical: '/' },
 };
 
 export const viewport: Viewport = { themeColor: '#3a4630' };
@@ -36,9 +38,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     url: site.url,
     telephone: site.tel,
     servesCuisine: ['Somali', 'Breakfast', 'Mediterranean', 'International'],
-    priceRange: 'KES 1,000–3,000',
-    address: { '@type': 'PostalAddress', streetAddress: 'Kilimani Mall, Tigoni Road, 3rd floor', addressLocality: 'Nairobi', addressCountry: 'KE' },
+    priceRange: 'KES 1,000–2,000',
+    image: `${site.url}/og.jpg`,
+    address: { '@type': 'PostalAddress', streetAddress: 'Kilimani Mall (F31), Tigoni Road, 3rd floor', addressLocality: 'Nairobi', addressRegion: 'Nairobi', addressCountry: 'KE' },
+    geo: { '@type': 'GeoCoordinates', latitude: -1.2915602, longitude: 36.7881199 },
+    hasMap: site.maps,
     hasMenu: `${site.url}/menu`,
+    acceptsReservations: `${site.url}/reserve`,
+    openingHoursSpecification: [
+      { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'], opens: '06:30', closes: '23:00' },
+      { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Friday', 'Saturday'], opens: '07:30', closes: '00:30' },
+    ],
     sameAs: [site.instagram],
   };
   return (

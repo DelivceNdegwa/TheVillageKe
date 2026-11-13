@@ -3,18 +3,23 @@
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { site } from '@/lib/site';
+import { waLink } from '@/lib/whatsapp';
 import { Wordmark } from './Emblem';
 import { startStoryTour } from '@/lib/storyTour';
 import { Go } from './Veil';
 
+// Everything, in the Explore menu; only the two most used stay in the bar
 const links = [
-  { href: '/#story', label: 'Our story' },
-  { href: '/#table', label: 'Signature plates' },
-  { href: '/#day', label: 'A day here' },
-  { href: '/#seen', label: 'Posts' },
-  { href: '/menu', label: 'Menu' },
-  { href: '/#visit', label: 'Visit' },
+  { href: '/#story', label: 'Our story', photo: 'room-aisle' },
+  { href: '/#table', label: 'Signature plates', photo: 'baris-hilib' },
+  { href: '/#day', label: 'A day here', photo: 'brunch-spread' },
+  { href: '/#seen', label: 'Reviews & posts', photo: 'pancakes' },
+  { href: '/menu', label: 'Menu', photo: 'flatlay-mains' },
+  { href: '/reserve#tour', label: 'Virtual tour', photo: 'booths-chain' },
+  { href: '/reserve', label: 'Make a reservation', photo: 'room-windows' },
+  { href: '/#visit', label: 'Contact us', photo: 'room-day' },
 ];
+const primary = links.filter((l) => l.href === '/menu' || l.href === '/reserve#tour');
 
 export function Header() {
   const path = usePathname();
@@ -24,6 +29,7 @@ export function Header() {
   const [foot, setFoot] = useState(false);
   const [here, setHere] = useState('');
   const [turns, setTurns] = useState(0);
+  const [peek, setPeek] = useState(links[0].photo);
   // the knot in the logo turns a quarter each time you arrive in a new section
   useEffect(() => {
     let last = '';
@@ -73,22 +79,33 @@ export function Header() {
   return (
     <header className={`bar${solid ? ' is-solid' : ''}${ghost && !open ? ' is-ghost' : ''}${foot && !open ? ' is-foot' : ''}${open ? ' is-open' : ''}`}>
       <Go href="/" className="bar-brand" aria-label="The Village, home" style={{ '--turn': turns } as React.CSSProperties}><Wordmark /></Go>
-      <nav className="bar-nav" aria-label="Main">
-        {links.map((l) => (l.href === '/#story' && path === '/'
-          ? <a key={l.href} href={l.href} data-here={here === l.href ? '' : undefined} onClick={(e) => { e.preventDefault(); startStoryTour(); }}>{l.label}</a>
-          : <Go key={l.href} href={l.href} data-here={(path === '/' && here === l.href) || l.href === path ? '' : undefined} aria-current={l.href === path ? 'page' : undefined}>{l.label}</Go>))}
-      </nav>
-      <Go className="btn btn-brass bar-cta" href="/reserve">Book a table</Go>
-      <button className="bar-toggle" aria-expanded={open} aria-controls="drawer" onClick={() => setOpen((o) => !o)}>
-        <span className="sr">{open ? 'Close menu' : 'Open menu'}</span><i /><i />
-      </button>
-      <div id="drawer" className="drawer" hidden={!open}>
-        <nav aria-label="Mobile">
-          {links.map((l, i) => (l.href === '/#story' && path === '/'
-            ? <a key={l.href} href={l.href} style={{ '--i': i } as React.CSSProperties} onClick={(e) => { e.preventDefault(); setOpen(false); setTimeout(startStoryTour, 350); }}>{l.label}</a>
-            : <Go key={l.href} href={l.href} style={{ '--i': i } as React.CSSProperties} onClick={() => setOpen(false)}>{l.label}</Go>))}
+      <div className="bar-left">
+        <button className="bar-toggle" aria-expanded={open} aria-controls="drawer" onClick={() => setOpen((o) => !o)}>
+          <span className="bar-toggle-lines" aria-hidden="true"><i /><i /></span><span className="bar-toggle-word">{open ? 'Close' : 'Explore'}</span>
+        </button>
+        <nav className="bar-nav" aria-label="Main">
+          {primary.map((l) => <Go key={l.href} href={l.href} aria-current={l.href === path ? 'page' : undefined}>{l.label}</Go>)}
         </nav>
-        <p><Go href="/reserve" onClick={() => setOpen(false)}>Reserve a table</Go><br />{site.address}<br /><a href={`tel:${site.tel}`}>Call {site.phone}</a></p>
+      </div>
+      <div className="bar-right">
+        <Go className="bar-contact" href="/#visit" data-here={path === '/' && here === '/#visit' ? '' : undefined}>Contact us</Go>
+        <Go className="btn btn-brass bar-cta" href="/reserve">Make a reservation</Go>
+      </div>
+      <div id="drawer" className="drawer" hidden={!open}>
+        <nav aria-label="Explore The Village">
+          {links.map((l, i) => (l.href === '/#story' && path === '/'
+            ? <a key={l.href} href={l.href} style={{ '--i': i } as React.CSSProperties} onMouseEnter={() => setPeek(l.photo)} onFocus={() => setPeek(l.photo)} onClick={(e) => { e.preventDefault(); setOpen(false); setTimeout(startStoryTour, 350); }}><small>{String(i + 1).padStart(2, '0')}</small>{l.label}</a>
+            : <Go key={l.href} href={l.href} style={{ '--i': i } as React.CSSProperties} onMouseEnter={() => setPeek(l.photo)} onFocus={() => setPeek(l.photo)} onClick={() => setOpen(false)} data-here={(path === '/' && here === l.href) || l.href === path ? '' : undefined}><small>{String(i + 1).padStart(2, '0')}</small>{l.label}</Go>))}
+        </nav>
+        <figure className="drawer-photo" aria-hidden="true">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img key={peek} src={`/img/${peek}.webp`} alt="" />
+        </figure>
+        <div className="drawer-foot">
+          <p><b>Find us</b>{site.address}</p>
+          <p><b>Hours</b>{site.hours}</p>
+          <p><b>Talk to us</b><a href={`tel:${site.tel}`}>Call {site.phone}</a> · <a href={waLink('Hello The Village, ')} target="_blank" rel="noopener noreferrer">WhatsApp</a></p>
+        </div>
       </div>
     </header>
   );

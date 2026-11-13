@@ -3,9 +3,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { clock, nairobiNow, type Part, partNames, partOf, slotsFor, windowFor } from '@/lib/hours';
 import { site } from '@/lib/site';
-import { type Light, zoneById } from '@/lib/tour';
+import { type Trait, recommend, traitNames, zoneById, zones } from '@/lib/tour';
 import { waLink } from '@/lib/whatsapp';
 import { Chips, Flow, Next, type Step, useFlow } from './Flow';
+import { DishPicker } from './DishPicker';
 import { SeatPicker } from './SeatPicker';
 import { Tour } from './Tour';
 
@@ -17,8 +18,10 @@ type Booking = {
   time?: number; // minutes after midnight
   guests: number;
   occasion?: string;
+  prefs: Trait[];
   zone?: string;
   seatNote: string;
+  dishes: string[];
   diet: string[];
   dietOther: string;
   notes: string;
@@ -44,8 +47,10 @@ export function message(b: Booking) {
     b.time !== undefined && `Time: ${clock(b.time)}`,
     `Guests: ${b.guests}`,
     b.occasion && b.occasion !== 'Just dining' && `Occasion: ${b.occasion}`,
+    b.prefs.length > 0 && `I prefer: ${b.prefs.map((t) => traitNames[t].toLowerCase()).join(', ')}${b.prefs.includes('outdoors') && !zones.some((z) => z.traits.includes('outdoors')) ? ' (if you have outdoor seating)' : ''}`,
     seatText(b) && `Seating: ${zoneById(b.zone) ? 'I would love a table ' : ''}${seatText(b)}`,
     diet && `Dietary needs: ${diet}`,
+    b.dishes.length > 0 && `We are looking forward to: ${b.dishes.join(', ')} (we will order at the table)`,
     b.notes.trim() && `Notes: ${b.notes.trim()}`,
     BR,
     'Please let me know if it is confirmed. Thank you.',
@@ -54,10 +59,10 @@ export function message(b: Booking) {
 }
 
 export function ReserveExperience() {
-  const [b, setB] = useState<Booking>({ guests: 2, seatNote: '', diet: [], dietOther: '', notes: '', name: '' });
+  const [b, setB] = useState<Booking>({ guests: 2, prefs: [], seatNote: '', dishes: [], diet: [], dietOther: '', notes: '', name: '' });
   const flow = useFlow();
   const at = flow.at;
-  const [light, setLight] = useState<Light>('day');
+  const [tourPart, setTourPart] = useState<Part>('noon');
   const [start, setStart] = useState<string>();
   const [toast, setToast] = useState('');
   const tourRef = useRef<HTMLElement>(null);
@@ -71,9 +76,10 @@ export function ReserveExperience() {
   }, []);
 
   const part: Part = b.time !== undefined ? partOf(b.time) : 'evening';
-  useEffect(() => { if (b.time !== undefined) setLight(part === 'morning' || part === 'noon' ? 'day' : 'evening'); }, [b.time, part]);
+  useEffect(() => { if (b.time !== undefined) setTourPart(part); }, [b.time, part]);
+  const fits = useMemo(() => recommend({ guests: b.guests, occasion: b.occasion, prefs: b.prefs }), [b.guests, b.occasion, b.prefs]);
 
-  const steps = useSteps(b, set, flow, part, () => scrollToEl(tourRef.current));
+  const steps = useSteps(b, set, flow, part, fits, () => scrollToEl(tourRef.current));
 
   const choose = (zone: string) => {
     set({ zone, seatNote: '' });
@@ -93,7 +99,7 @@ export function ReserveExperience() {
           <p>Drag to look around. The white rings walk you on; the brass rings are tables you can reserve.</p>
         </div>
         <div className="wrap">
-          <Tour light={light} setLight={setLight} chosen={b.zone} onChoose={choose} start={start} />
+          <Tour part={tourPart} setPart={setTourPart} chosen={b.zone} onChoose={choose} onContinue={() => scrollToEl(flowRef.current)} fits={fits} start={start} />
         </div>
         <div className="rv-toast" role="status" data-on={toast ? '' : undefined}>
           <span>{toast}</span>
@@ -137,7 +143,7 @@ function scrollToEl(el?: HTMLElement | null) {
   lenis ? lenis.scrollTo(y, { duration: 1.2 }) : scrollTo({ top: y, behavior: 'smooth' });
 }
 
-function useSteps(b: Booking, set: (p: Partial<Booking>) => void, flow: ReturnType<typeof useFlow>, part: Part, openTour: () => void): Step[] {
+function useSteps(b: Booking, set: (p: Partial<Booking>) => void, flow: ReturnType<typeof useFlow>, part: Part, fits: ReturnType<typeof recommend>, openTour: () => void): Step[] {
   const next = flow.next;
   // a new day keeps your time if it is still open then; otherwise it asks for the time again
   const pickDate = (d: string) => {
@@ -218,13 +224,30 @@ function useSteps(b: Booking, set: (p: Partial<Booking>) => void, flow: ReturnTy
       body: <Chips label="Occasion" items={occasions.map((o) => ({ v: o, label: o }))} value={b.occasion} onPick={(o) => { set({ occasion: o }); next(); }} />,
     },
     {
+      id: 'prefs',
+      q: 'What kind of table do you like?',
+      hint: 'Optional. Pick any; we use it to recommend where to sit.',
+      answer: b.prefs.map((t) => traitNames[t]).join(', ') || 'No preference',
+      body: (
+        <>
+          <Chips multi label="Table preferences" items={(Object.keys(traitNames) as Trait[]).map((t) => ({ v: t, label: traitNames[t] }))} value={b.prefs}
+            onPick={(t) => {
+              const other = t === 'indoors' ? 'outdoors' : t === 'outdoors' ? 'indoors' : t === 'quiet' ? 'lively' : t === 'lively' ? 'quiet' : undefined;
+              set({ prefs: b.prefs.includes(t) ? b.prefs.filter((x) => x !== t) : [...b.prefs.filter((x) => x !== other), t] });
+            }} />
+          {b.prefs.includes('outdoors') && !zones.some((z) => z.traits.includes('outdoors')) && <p className="flow-hint">Outdoor seating is not on our list yet; we will pass your wish to the host.</p>}
+          <Next onClick={next}>{b.prefs.length ? 'See my recommendations' : 'No preference'}</Next>
+        </>
+      ),
+    },
+    {
       id: 'seat',
       q: 'Where would you like to sit?',
-      hint: <>Type to find a place. You will see it as it looks in the {partNames[part].toLowerCase()}{b.time !== undefined ? `, when you are coming` : ''}.</>,
+      hint: <>Our picks for {b.guests} {b.guests === 1 ? 'guest' : 'guests'}{b.occasion && b.occasion !== 'Just dining' ? ` and a ${b.occasion.toLowerCase().replace('a celebration', 'celebration')}` : ''}, shown as they look in the {partNames[part].toLowerCase()}.</>,
       answer: zoneById(b.zone)?.name ?? (b.seatNote.trim() || undefined),
       body: (
         <>
-          <SeatPicker value={b.zone} note={b.seatNote} part={part} onPick={(zone, note) => set({ zone, seatNote: note })} onTour={openTour} />
+          <SeatPicker value={b.zone} note={b.seatNote} part={part} fits={fits} onPick={(zone, note) => set({ zone, seatNote: note })} onTour={openTour} />
           <Next onClick={next}>{b.zone || b.seatNote.trim() ? 'Continue' : 'Skip, any table is fine'}</Next>
         </>
       ),
@@ -241,6 +264,18 @@ function useSteps(b: Booking, set: (p: Partial<Booking>) => void, flow: ReturnTy
             <input value={b.dietOther} onChange={(e) => set({ dietOther: e.target.value })} placeholder="e.g. no chilli for the children" />
           </label>
           <Next onClick={next}>{b.diet.length || b.dietOther.trim() ? 'Continue' : 'Nothing to note'}</Next>
+        </>
+      ),
+    },
+    {
+      id: 'dishes',
+      q: 'Anything you are looking forward to?',
+      hint: 'Optional. Our suggestions for your visit, and the day’s offer. You still order at the table.',
+      answer: b.dishes.join(', ') || 'We will decide at the table',
+      body: (
+        <>
+          <DishPicker value={b.dishes} onChange={(dishes) => set({ dishes })} part={part} occasion={b.occasion} guests={b.guests} weekday={b.date ? dayOf(b.date) : undefined} meatFree={b.diet.includes('Vegetarian') || b.diet.includes('Vegan')} />
+          <Next onClick={next}>{b.dishes.length ? 'Continue' : 'We will decide at the table'}</Next>
         </>
       ),
     },
@@ -283,7 +318,9 @@ function Ticket({ b, text, ready }: { b: Booking; text: string; ready: boolean }
     ['Guests', `${b.guests}`],
     ['Occasion', b.occasion],
     ['Table', z?.name ?? (b.seatNote.trim() || undefined)],
+    ['Prefers', b.prefs.map((t) => traitNames[t]).join(', ') || undefined],
     ['Dietary', [...b.diet, b.dietOther.trim()].filter(Boolean).join(', ') || undefined],
+    ['Dishes', b.dishes.join(', ') || undefined],
     ['Name', b.name.trim() || undefined],
   ];
   const ph = z ? z.photos.find((p) => p.light === (b.time !== undefined && b.time < 17 * 60 ? 'day' : 'evening')) ?? z.photos[0] : undefined;

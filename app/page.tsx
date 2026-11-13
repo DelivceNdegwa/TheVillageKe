@@ -7,6 +7,8 @@ import { Reveal } from '@/components/Reveal';
 import { SeenGallery } from '@/components/SeenGallery';
 import { StoryRoom } from '@/components/StoryRoom';
 import { SignatureSection, type SigDish } from '@/components/SignatureSection';
+import { getRatings } from '@/lib/reviews';
+import { waLink } from '@/lib/whatsapp';
 import { Go } from '@/components/Veil';
 import { menu } from '@/lib/menu';
 import { site } from '@/lib/site';
@@ -40,7 +42,8 @@ const moments: Moment[] = [
 ];
 
 
-export default function Home() {
+export default async function Home() {
+  const ratings = await getRatings();
   return (
     <>
       <Reveal />
@@ -105,17 +108,18 @@ export default function Home() {
         </div>
       </section>
 
-      <SeenGallery />
+      <SeenGallery ratings={ratings} />
 
       <section id="visit" className="visit" data-room="room-day" data-place="Third floor, Kilimani Mall" aria-labelledby="visit-title">
         <div className="wrap visit-grid">
           <div>
-            <h2 id="visit-title" data-rise>Come up to the <em>rooftop</em></h2>
-            <p className="visit-lead" data-rise="0.1">Your table is waiting on the third floor of Kilimani Mall. {site.hours}.</p>
+            <h2 id="visit-title" data-rise>Contact <em>us</em></h2>
+            <p className="visit-lead" data-rise="0.1">Call or message us, or come up to the rooftop: third floor, Kilimani Mall. {site.hours}.</p>
           </div>
           <ul className="visit-list">
             <li data-rise><Pin /><div><b>Kilimani Mall, 3rd floor (F31)</b><span>Tigoni Road, Kilimani, Nairobi</span><a href={site.maps} target="_blank" rel="noopener noreferrer">Directions <Arrow size={16} /></a></div></li>
-            <li data-rise="0.1"><Phone /><div><b>Reserve a table</b><span>Walk the room, choose your table, send it on WhatsApp. Or call {site.phone}.</span><Go href="/reserve">Reserve <Arrow size={16} /></Go></div></li>
+            <li data-rise="0.1"><Phone /><div><b>Call or WhatsApp</b><span>{site.phone}, for bookings, celebrations and orders</span><a href={`tel:${site.tel}`}>Call {site.phone} <Arrow size={16} /></a><a href={waLink('Hello The Village, ')} target="_blank" rel="noopener noreferrer">WhatsApp us <Arrow size={16} /></a></div></li>
+            <li data-rise="0.15"><Emblem className="visit-knot" /><div><b>Make a reservation</b><span>Walk the room, choose your table, send it on WhatsApp</span><Go href="/reserve">Reserve <Arrow size={16} /></Go></div></li>
             <li data-rise="0.2"><Emblem className="visit-knot" /><div><b>Browse before you come</b><span>Breakfast, Somali kitchen, mains and coffee</span><Go href="/menu">Open the menu <Arrow size={16} /></Go></div></li>
           </ul>
         </div>

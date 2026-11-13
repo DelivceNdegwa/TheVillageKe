@@ -1,6 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
+import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
 const Backdrop = dynamic(() => import('./three/Backdrop'), { ssr: false });
@@ -13,9 +14,12 @@ export function Stage() {
   const [photos, setPhotos] = useState<string[]>([]);
   const [place, setPlace] = useState('');
   const [gl, setGl] = useState(false);
+  const path = usePathname();
 
   useEffect(() => {
     const els = [...document.querySelectorAll<HTMLElement>('[data-room]')];
+    // pages without rooms behind them (menu, reserve, review) skip the 3D backdrop entirely
+    if (!els.length) { setPhotos([]); setPlace(''); return; }
     setPhotos([...new Set(['room-evening', ...els.map((e) => e.dataset.room!)])]);
     try { const c = document.createElement('canvas'); setGl(Boolean(c.getContext('webgl2') || c.getContext('webgl'))); } catch { setGl(false); }
     const io = new IntersectionObserver((entries) => {
@@ -36,7 +40,7 @@ export function Stage() {
     const foot = document.querySelector('.foot');
     if (foot) fo.observe(foot);
     return () => { io.disconnect(); fo.disconnect(); };
-  }, []);
+  }, [path]);
 
   return (
     <>
