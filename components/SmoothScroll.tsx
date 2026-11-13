@@ -19,7 +19,17 @@ export function SmoothScroll() {
   }, []);
   useEffect(() => {
     if (reduced()) return;
-    const lenis = new Lenis({ lerp: 0.1, anchors: { offset: 0 } });
+    // a section can ask for heavier scrolling for a moment (Our story while it types): it sets
+    // window.__scrollDamp below 1, and each wheel step is scaled by it
+    const lenis = new Lenis({
+      lerp: 0.1,
+      anchors: { offset: 0 },
+      virtualScroll: (data) => {
+        const k = (window as unknown as { __scrollDamp?: number }).__scrollDamp ?? 1;
+        if (k !== 1) { data.deltaY *= k; data.deltaX *= k; }
+        return true;
+      },
+    });
     (window as unknown as { __lenis?: Lenis }).__lenis = lenis;
     lenis.on('scroll', ScrollTrigger.update);
     const tick = (t: number) => lenis.raf(t * 1000);
