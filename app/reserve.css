@@ -413,3 +413,5 @@
 .tour-lift small { font-size: 0.7rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--brass-hi); }
 .tour-lift b { font-family: var(--mark); font-size: 4rem; line-height: 1; color: #ffb347; text-shadow: 0 0 1.2rem rgba(255, 170, 60, 0.6); font-variant-numeric: tabular-nums; }
 .tour-lift span:last-child { font-size: 0.9rem; color: #e6decb; }
+#tour { scroll-margin-top: 5.2rem; }
+.tour-side .btn-line:hover, .tour-side .btn-line:focus-visible { background: var(--cream); color: var(--moss); border-color: var(--cream); }

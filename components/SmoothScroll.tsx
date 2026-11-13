@@ -29,7 +29,19 @@ export function SmoothScroll() {
   }, []);
   useEffect(() => {
     const lenis = (window as unknown as { __lenis?: Lenis }).__lenis;
-    if (location.hash) return;
+    // arriving on a link to a part of a page (/reserve#tour, /#seen…): open right there
+    if (location.hash) {
+      const go = () => {
+        const el = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+        if (!el) return;
+        const y = el.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(el).scrollMarginTop) || 0);
+        lenis ? lenis.scrollTo(y, { immediate: true, force: true }) : window.scrollTo(0, y);
+      };
+      go();
+      const t1 = setTimeout(go, 120);
+      const t2 = setTimeout(() => { go(); ScrollTrigger.refresh(); }, 600);
+      return () => { clearTimeout(t1); clearTimeout(t2); };
+    }
     lenis ? lenis.scrollTo(0, { immediate: true }) : window.scrollTo(0, 0);
     const t = setTimeout(() => ScrollTrigger.refresh(), 300);
     return () => clearTimeout(t);

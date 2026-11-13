@@ -92,13 +92,13 @@ export function ReserveExperience() {
 
   return (
     <>
-      <section ref={tourRef} id="tour" className="rv-tour" aria-labelledby="tour-title">
+      <section ref={tourRef} className="rv-tour" aria-labelledby="tour-title">
         <div className="wrap rv-head">
           <p className="rv-k">Before you book</p>
           <h2 id="tour-title">Walk the room, <em>choose</em> your table</h2>
           <p>Drag to look around. The white rings walk you on; the brass rings are tables you can reserve.</p>
         </div>
-        <div className="wrap">
+        <div className="wrap" id="tour">
           <Tour part={tourPart} setPart={setTourPart} chosen={b.zone} onChoose={choose} onContinue={() => scrollToEl(flowRef.current)} fits={fits} start={start} />
         </div>
         <div className="rv-toast" role="status" data-on={toast ? '' : undefined}>

@@ -1,10 +1,18 @@
-// What the loading screen says, for the page you are going to
+// What the loading screen says, for the page (and the part of it) you are going to
 export const loadingLine = (href: string) => {
-  const path = href.split('#')[0].split('?')[0] || '/';
+  const [p, hash = ''] = href.split('#');
+  const path = p.split('?')[0] || '/';
   if (path.startsWith('/menu')) return 'Loading your menu experience';
-  if (path.startsWith('/reserve')) return href.includes('#tour') ? 'Loading your touring experience' : 'Loading your booking experience';
-  if (path.startsWith('/review')) return 'Loading your review';
-  return 'Loading your experience';
+  if (path.startsWith('/reserve')) return hash === 'tour' ? 'Loading your touring experience' : 'Loading your booking experience';
+  if (path.startsWith('/review')) return 'We would love to hear from you';
+  const parts: Record<string, string> = {
+    visit: 'We are glad you are reaching out',
+    story: 'Loading our story',
+    table: 'Setting out our signature plates',
+    day: 'Loading a day at The Village',
+    seen: 'Loading reviews and posts',
+  };
+  return parts[hash] ?? 'Loading your experience';
 };
 
 // only the images on the first screen hold the page back; the rest load as you scroll

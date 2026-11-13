@@ -25,7 +25,7 @@ export function Intro() {
     }
     if (!show.current) { setDone(true); return; }
     document.documentElement.classList.add('is-intro');
-    setLine(loadingLine(location.pathname));
+    setLine(loadingLine(location.pathname + location.hash));
 
     // the knot keeps turning until loading is done
     const spin = gsap.to(knot.current, { rotate: 360, duration: 2.4, ease: 'none', repeat: -1 });

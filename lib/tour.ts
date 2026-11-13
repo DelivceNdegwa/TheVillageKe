@@ -156,7 +156,7 @@ export const scenes: Scene[] = [
     id: 'street', name: 'Kilimani Mall', outside: true,
     blurb: 'Kilimani Mall on Tigoni Road, opposite Yaya Centre. Park at Naivas, come in and take the lift to the third floor. This is Google’s own 360° view of the street.',
     plan: { x: 0, y: 0, heading: 0 },
-    shots: [{ src: '', light: 'day', alt: 'Google Street View of Kilimani Mall from Tigoni Road', focus: 0.5, spots: [], embed: 'https://www.google.com/maps/embed?pb=!4v1763020000000!6m8!1m7!1srSjCNVwswowPLHZpTzFHmg!2m2!1d-1.2915554!2d36.787898!3f91.23!4f0!5f0.7820865974627469' }],
+    shots: [{ src: '', light: 'day', alt: 'Google Street View of Kilimani Mall from Tigoni Road', focus: 0.5, spots: [], embed: 'https://www.google.com/maps/embed?pb=!4v1763020000000!6m8!1m7!1sHDAdbBZb63OCq1t6lU57nA!2m2!1d-1.2911588!2d36.7880683!3f181.88!4f-3.31!5f0.7820865974627469' }],
   },
   {
     id: 'arrival', name: 'Arriving', blurb: 'Out of the lift and into the room: windows to the right, booths glowing at the far end.',
