@@ -25,7 +25,9 @@ export function Tour({ part, setPart, chosen, onChoose, onContinue, fits, start 
   fits?: Fit[]; // how well each place suits the booking so far
   start?: string;
 }) {
-  const [sceneId, setSceneId] = useState(start ?? 'arrival');
+  // the walk starts outside, on Tigoni Road, then goes up in the lift
+  const [sceneId, setSceneId] = useState(start ?? 'street');
+  const [lift, setLift] = useState<string | null>(null);
   const [shotIdx, setShotIdx] = useState(0);
   const [peek, setPeek] = useState<string | null>(null);
   const [note, setNote] = useState<{ label: string; text: string } | null>(null);
@@ -121,6 +123,21 @@ export function Tour({ part, setPart, chosen, onChoose, onContinue, fits, start 
       .to(p, { scale: 1, filter: 'blur(0px)', opacity: 1, duration: 0.8, ease: 'power3.out', delay: 0.08 });
   };
 
+  // from the street, the lift: the doors close, the floors count up, and they open at The Village
+  const goUp = () => {
+    if (lift) return;
+    const floors = ['G', '1', '2', '3'];
+    let f = 0;
+    setLift(floors[0]);
+    const t = setInterval(() => {
+      f++;
+      if (f < floors.length) { setLift(floors[f]); return; }
+      clearInterval(t);
+      setSceneId('arrival'); setShotIdx(0);
+      setTimeout(() => setLift(null), 450);
+    }, reduced() ? 120 : 420);
+  };
+
   const turnShot = (i: number) => {
     const p = move.current;
     if (!p || reduced()) { setShotIdx(i); return; }
@@ -187,12 +204,18 @@ export function Tour({ part, setPart, chosen, onChoose, onContinue, fits, start 
             )}
           </div>
 
-          <div className="tour-hud">
+          <div className="tour-hud" hidden={Boolean(shot.embed)}>
             <p className="tour-where"><small>You are</small>{scene.id === 'arrival' ? 'At the entrance' : scene.name}</p>
             <p className="tour-note">{shot.embed ? 'Google Street View, 360°' : scene.sample ? '360° sample, not The Village' : exact ? lightWord : `${lightWord}; none for the ${partNames[part].toLowerCase()} yet`}</p>
           </div>
 
-          {shot.embed && <button type="button" className="btn btn-brass tour-in" onClick={() => walk('arrival')}>Go up to The Village <Arrow size={16} /></button>}
+          {shot.embed && <button type="button" className="btn btn-brass tour-in" onClick={goUp}>Go up to The Village <Arrow size={16} dir="up" /></button>}
+          {lift && (
+            <div className="tour-lift" role="status" aria-live="polite">
+              <span className="tour-lift-door" /><span className="tour-lift-door" />
+              <p><small>Lift to The Village</small><b>{lift === 'G' ? 'G' : lift}</b><span>{lift === '3' ? 'Third floor, The Village' : 'Going up'}</span></p>
+            </div>
+          )}
           <div className="tour-pad" aria-label="Look around" hidden={Boolean(shot.embed)}>
             <button type="button" onClick={() => look(1, 0)} aria-label="Look left"><Arrow size={16} dir="left" /></button>
             <button type="button" onClick={() => look(0, 1)} aria-label="Look up"><Arrow size={16} dir="up" /></button>
@@ -231,7 +254,7 @@ export function Tour({ part, setPart, chosen, onChoose, onContinue, fits, start 
         </div>
 
         <aside className="tour-side">
-          <TimeOfDay value={part} onChange={setPart} />
+          {!shot.embed && <TimeOfDay value={part} onChange={setPart} />}
           <h3 className="tour-name">{scene.id === 'arrival' ? 'The entrance' : scene.name}</h3>
           <p className="tour-blurb">{scene.blurb}</p>
           {scene.sample && <p className="tour-credit">{scene.sample}</p>}
@@ -251,7 +274,8 @@ export function Tour({ part, setPart, chosen, onChoose, onContinue, fits, start 
               })}
             </div>
           )}
-          <button type="button" className="btn btn-brass tour-go" onClick={onContinue}>{chosen ? 'Continue to booking' : 'Skip to booking'} <Arrow size={16} /></button>
+          {shot.embed && <button type="button" className="btn btn-brass tour-go" onClick={goUp}>Go up to The Village <Arrow size={16} dir="up" /></button>}
+          <button type="button" className={`btn ${shot.embed ? 'btn-line' : 'btn-brass'} tour-go`} onClick={onContinue}>{chosen ? 'Continue to booking' : 'Skip to booking'} <Arrow size={16} /></button>
         </aside>
       </div>
 

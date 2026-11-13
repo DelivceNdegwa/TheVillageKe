@@ -395,3 +395,21 @@
 .seat-view .tod { margin-bottom: 0.2rem; }
 .tod { column-gap: 0.25rem; }
 .tod span { font-size: 0.7rem; letter-spacing: 0.02em; text-transform: none; }
+
+/* the street: Google's own labels and controls stay clear; our button sits top centre */
+.tour-hud[hidden] { display: none; }
+.tour-in { top: 1rem; right: auto; bottom: auto; left: 50%; translate: -50% 0; box-shadow: 0 14px 30px -12px rgba(0, 0, 0, 0.55); }
+.tour-in:hover { translate: -50% -2px; }
+.tour-side .btn-line { color: var(--cream); }
+
+/* the lift up to The Village */
+.tour-lift { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; overflow: hidden; }
+.tour-lift-door { position: absolute; top: 0; bottom: 0; width: 50%; background: linear-gradient(90deg, #2c2e27, #3b3d35 60%, #2c2e27); animation: liftShut 0.4s var(--ease) both; }
+.tour-lift-door:first-child { left: 0; border-right: 1px solid #1d1f19; }
+.tour-lift-door:nth-child(2) { right: 0; border-left: 1px solid #55574d; animation-name: liftShutR; }
+@keyframes liftShut { from { translate: -100% 0; } }
+@keyframes liftShutR { from { translate: 100% 0; } }
+.tour-lift p { position: relative; display: grid; justify-items: center; gap: 0.3rem; padding: 1.4rem 2rem; border-radius: 14px; background: rgba(12, 13, 10, 0.75); color: var(--cream); text-align: center; animation: rv-fade 0.4s ease 0.2s both; }
+.tour-lift small { font-size: 0.7rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--brass-hi); }
+.tour-lift b { font-family: var(--mark); font-size: 4rem; line-height: 1; color: #ffb347; text-shadow: 0 0 1.2rem rgba(255, 170, 60, 0.6); font-variant-numeric: tabular-nums; }
+.tour-lift span:last-child { font-size: 0.9rem; color: #e6decb; }
