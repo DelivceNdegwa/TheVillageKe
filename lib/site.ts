@@ -10,6 +10,7 @@ export const site = {
   // bookings and reviews arrive as WhatsApp messages on this number (international format, no +)
   whatsapp: '254141366358',
   price: 'About KES 1,000 to 2,000 per person',
+  rating: '4.4', // Google Maps, checked 11 November 2026
   maps: 'https://maps.app.goo.gl/GxQgRwKUtnaYpB3V6',
   // where guests post a Google review: the Maps listing for now; swap in the direct
   // "write a review" link from the Google Business Profile once the owner shares it

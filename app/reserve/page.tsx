@@ -55,7 +55,7 @@ export default function ReservePage() {
             <article>
               <p className="know-n">02</p>
               <h3>Finding us</h3>
-              <p>{site.address}, opposite Yaya Centre. Come into the mall and take the lift to the third floor.</p>
+              <p>{site.address}, opposite Yaya Centre and next to Naivas. Park at Naivas, come into the mall and take the lift to the third floor.</p>
               <a href={site.maps} target="_blank" rel="noopener noreferrer">Directions <Arrow size={14} /></a>
             </article>
             <article>
@@ -78,6 +78,17 @@ export default function ReservePage() {
               <p className="know-n">06</p>
               <h3>Price guide</h3>
               <p>{site.price}. Prices on the menu are in Kenya shillings.</p>
+            </article>
+            <article>
+              <p className="know-n">07</p>
+              <h3>Takeaway and delivery</h3>
+              <p>Not staying? Order to take away or for delivery: call or WhatsApp {site.phone}.</p>
+            </article>
+            <article>
+              <p className="know-n">08</p>
+              <h3>What guests say</h3>
+              <p>Rated {site.rating} on Google. Read the reviews, or tell us about your own visit.</p>
+              <a href={site.maps} target="_blank" rel="noopener noreferrer">Google reviews <Arrow size={14} /></a>
             </article>
           </div>
         </div>
