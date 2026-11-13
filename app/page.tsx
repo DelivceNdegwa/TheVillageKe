@@ -6,6 +6,7 @@ import { Arrow, Phone, Pin } from '@/components/Icons';
 import { Reveal } from '@/components/Reveal';
 import { SeenGallery } from '@/components/SeenGallery';
 import { StoryRoom } from '@/components/StoryRoom';
+import { StoryScene } from '@/components/StoryScene';
 import { SignatureSection, type SigDish } from '@/components/SignatureSection';
 import { getRatings } from '@/lib/reviews';
 import { waLink } from '@/lib/whatsapp';
@@ -49,6 +50,8 @@ export default async function Home() {
       <Reveal />
       <HeroFilm />
 
+      <DayRail moments={moments} />
+
       <section id="about" className="story card" data-card data-size="l" data-room="room-aisle" data-place="The dining room" aria-labelledby="story-title">
         <div className="story-grid">
           <div className="story-copy">
@@ -77,7 +80,8 @@ export default async function Home() {
 
       <SignatureSection dishes={signature} />
 
-      <DayRail moments={moments} />
+      <StoryScene />
+
 
       <Booths />
 

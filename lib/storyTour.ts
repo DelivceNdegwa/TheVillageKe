@@ -12,11 +12,11 @@ export function storyTourActive() { return cancelCurrent !== null; }
 export function startStoryTour(glide = 1.4) {
   const lenis = (window as unknown as { __lenis?: L }).__lenis;
   const start = document.getElementById('story');
-  const end = document.getElementById('about');
+  const end = document.getElementById('story-end');
   if (!start || !end) return;
   const y0 = start.getBoundingClientRect().top + scrollY;
-  // rest with the card just introduced: its top a little below the header, its heading in full view
-  const y1 = end.getBoundingClientRect().top + scrollY - Math.round(innerHeight * (innerWidth >= 1024 ? 0.14 : 0.1));
+  // rest at the end of the chapter, with the paragraph complete
+  const y1 = end.getBoundingClientRect().top + scrollY - innerHeight;
   if (!lenis || matchMedia('(prefers-reduced-motion: reduce)').matches) { scrollTo({ top: y0 }); return; }
 
   cancelCurrent?.();

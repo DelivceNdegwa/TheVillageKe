@@ -53,7 +53,7 @@ export function Header() {
     const io = seen ? new IntersectionObserver(([e]) => setGhost(e.isIntersecting && innerWidth >= 1024), { rootMargin: '0px 0px -92% 0px' }) : null;
     if (seen) io!.observe(seen);
     // which part of the page you are in, so its link stays underlined
-    const parts: [string, string][] = [['.film', '/#story'], ['#about', '/#story'], ['#table', '/#table'], ['#day', '/#day'], ['#seen', '/#seen'], ['#visit', '/#visit']];
+    const parts: [string, string][] = [['#story', '/#story'], ['#table', '/#table'], ['#day', '/#day'], ['#seen', '/#seen'], ['#visit', '/#visit']];
     const ho = new IntersectionObserver((es) => es.forEach((e) => {
       if (!e.isIntersecting) return;
       const hit = parts.find(([sel]) => (e.target as HTMLElement).matches(sel));
@@ -61,7 +61,7 @@ export function Header() {
     }), { rootMargin: '-50% 0px -50% 0px' });
     parts.forEach(([sel]) => { const n = document.querySelector(sel); if (n) ho.observe(n); });
     // sections between (booths, kitchen, gallery) clear the mark
-    document.querySelectorAll('.booths, .kitchen').forEach((n) => ho.observe(n));
+    document.querySelectorAll('.film, #about, .booths, .kitchen').forEach((n) => ho.observe(n));
     // over the footer the bar takes on the footer's own green, so the two read as one
     const footer = document.querySelector('.foot');
     const fo = footer ? new IntersectionObserver(([e]) => setFoot(e.isIntersecting), { rootMargin: '0px 0px -92% 0px' }) : null;

@@ -5,6 +5,7 @@ import { type Part, partNames } from '@/lib/hours';
 import { type Fit, type Zone, anywhere, guestPhotos, photosFor, zoneById, zones } from '@/lib/tour';
 import { ZonePhoto } from './ZonePhoto';
 import { Knots } from './Knots';
+import { TimeOfDay } from './TimeOfDay';
 
 const all = [...zones, anywhere];
 
@@ -122,9 +123,7 @@ function Preview({ zone, fit, view, setView, chosen, onPick }: { zone: Zone; fit
         {ph && <span className="seat-light">{ph.light === 'day' ? 'Daylight photo' : 'Evening photo'}{!exact ? `; none for the ${partNames[view].toLowerCase()} yet` : ''}</span>}
       </div>
       <figcaption>
-        <div className="seat-times" role="group" aria-label="See it in the">
-          {(Object.keys(partNames) as Part[]).map((p) => <button key={p} type="button" aria-pressed={p === view} onClick={() => { setView(p); setI(0); }}>{partNames[p]}</button>)}
-        </div>
+        <TimeOfDay value={view} onChange={(p) => { setView(p); setI(0); }} tone="light" />
         <h4>{zone.name}</h4>
         {fit && <p className="fit"><Knots small value={fit.score} title={`Fit for you: ${fit.score} of 5`} /><span>{fit.reasons.join(' · ') || 'A good table'}</span></p>}
         <p>{zone.blurb}</p>

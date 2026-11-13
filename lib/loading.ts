@@ -2,7 +2,7 @@
 export const loadingLine = (href: string) => {
   const path = href.split('#')[0].split('?')[0] || '/';
   if (path.startsWith('/menu')) return 'Loading your menu experience';
-  if (path.startsWith('/reserve')) return 'Loading your booking experience';
+  if (path.startsWith('/reserve')) return href.includes('#tour') ? 'Loading your touring experience' : 'Loading your booking experience';
   if (path.startsWith('/review')) return 'Loading your review';
   return 'Loading your experience';
 };

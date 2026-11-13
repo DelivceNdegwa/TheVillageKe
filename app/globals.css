@@ -897,3 +897,33 @@ html { background: #232b1d; }
 .tour-pad[hidden] { display: none; }
 .drawer-foot p:last-child { display: block; }
 .drawer-foot p:last-child b { display: block; margin-bottom: 0.2rem; }
+
+/* Hero: now just the welcome and the doors opening onto the room */
+@media (prefers-reduced-motion: no-preference) { .film { height: 200vh; } }
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) { .film { height: 170vh; } }
+.hero-room { display: block; position: absolute; inset: 0; z-index: -1; }
+
+/* Our story: its own chapter, the paragraph writing itself over the room */
+.story-scene { position: relative; color: #f6f1e6; background: #0c0d0a; }
+.ss-sticky { position: relative; height: 100svh; display: grid; place-items: center; align-content: center; gap: 1.6rem; overflow: clip; padding: 0 var(--gutter); }
+.ss-room { position: absolute; inset: 0; }
+.ss-room::after { content: ''; position: absolute; inset: 0; background: radial-gradient(70% 70% at 50% 50%, rgba(10, 11, 8, 0.55), rgba(10, 11, 8, 0.82)); }
+.ss-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.story-scene-k { position: relative; font-family: var(--body); font-size: 0.75rem; font-weight: 500; letter-spacing: 0.28em; text-transform: uppercase; color: var(--brass-hi); }
+.ss-text { position: relative; width: min(100%, 64rem); margin: 0; text-align: center; font-family: var(--display); font-size: clamp(1.8rem, 1rem + 2.8vw, 4rem); line-height: 1.22; text-wrap: balance; text-shadow: 0 0.3rem 1.8rem rgba(0, 0, 0, 0.6); }
+.ss-text .w { display: inline-block; white-space: pre; }
+.ss-key { font-family: var(--script); font-size: 1.18em; color: var(--brass-hi); line-height: 0.8; }
+.ss-end { position: absolute; left: 0; bottom: 0; width: 1px; height: 1px; }
+.story-scene.is-written .w { opacity: 1 !important; filter: none !important; transform: none !important; }
+@media (prefers-reduced-motion: no-preference) {
+  .story-scene { height: 300vh; }
+  .ss-sticky { position: sticky; top: 0; }
+  .ss-bg-1, .ss-bg-2 { opacity: 0; visibility: hidden; }
+}
+
+/* Signature plates: the photo shifts a little with the pointer, never leaving its frame */
+.sig-still { scale: 1.08; translate: calc(var(--px, 0) * -3%) 0; transition: translate 0.9s var(--ease); }
+/* after the doors open, the room shows briefly in good light, then the day begins */
+@media (prefers-reduced-motion: no-preference) { .film { height: 165vh; } }
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) { .film { height: 150vh; } }
+.hero-room::after { background: radial-gradient(80% 80% at 50% 50%, rgba(10, 11, 8, 0.15), rgba(10, 11, 8, 0.5)) !important; }

@@ -8,6 +8,7 @@ import { type Fit, type Spot, pick, sceneById, scenes, zoneById } from '@/lib/to
 import { Arrow } from '../Icons';
 import { reduced } from '../SmoothScroll';
 import { Knots } from './Knots';
+import { TimeOfDay } from './TimeOfDay';
 import type { PanoHandle } from './Pano';
 
 const Pano = dynamic(() => import('./Pano').then((m) => m.Pano), { ssr: false });
@@ -230,9 +231,7 @@ export function Tour({ part, setPart, chosen, onChoose, onContinue, fits, start 
         </div>
 
         <aside className="tour-side">
-          <div className="tour-light" role="group" aria-label="See it in the">
-            {(Object.keys(partNames) as Part[]).map((p) => <button key={p} type="button" aria-pressed={part === p} onClick={() => setPart(p)}>{partNames[p]}</button>)}
-          </div>
+          <TimeOfDay value={part} onChange={setPart} />
           <h3 className="tour-name">{scene.id === 'arrival' ? 'The entrance' : scene.name}</h3>
           <p className="tour-blurb">{scene.blurb}</p>
           {scene.sample && <p className="tour-credit">{scene.sample}</p>}

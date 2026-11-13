@@ -378,3 +378,20 @@
 .tour-in { position: absolute; right: 1rem; bottom: 1rem; z-index: 3; }
 .tour-strip-street { display: grid; place-items: center; height: 5.6rem; border-radius: 12px; background: linear-gradient(135deg, #3a4630, #232b1d); color: var(--brass-hi); font-family: var(--mark); font-size: 1.3rem; letter-spacing: 0.1em; outline: 2px solid transparent; outline-offset: 2px; }
 .tour-strip button[aria-current] .tour-strip-street { outline-color: var(--brass); }
+
+/* time of day: four stops on one line */
+.tod { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); padding-top: 0.2rem; --c: var(--cream); --soft: #a59e8c; --on: var(--brass-hi); }
+.tod[data-tone='light'] { --c: var(--ink); --soft: #8a8a7c; --on: var(--brass-ink); }
+.tod-line { position: absolute; left: 12.5%; right: 12.5%; top: 1.35rem; height: 1px; background: color-mix(in srgb, var(--soft) 45%, transparent); }
+.tod-line i { position: absolute; left: 0; top: -1px; height: 3px; border-radius: 3px; width: calc(var(--i) / 3 * 100%); background: var(--on); transition: width 0.6s var(--ease); }
+.tod button { position: relative; display: grid; justify-items: center; gap: 0.45rem; padding: 0 0 0.2rem; border: 0; background: none; color: var(--soft); transition: color 0.3s; }
+.tod svg { width: 2.3rem; height: 2.3rem; padding: 0.5rem; border-radius: 50%; background: var(--tod-bg, #232b1d); border: 1px solid color-mix(in srgb, var(--soft) 45%, transparent); transition: background-color 0.35s, border-color 0.35s, color 0.35s, transform 0.45s var(--ease); }
+.tod[data-tone='light'] { --tod-bg: #fbf8f2; }
+.tod span { font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap; }
+.tod button:hover { color: var(--c); }
+.tod button:hover svg { transform: translateY(-2px); }
+.tod button[aria-checked='true'] { color: var(--on); }
+.tod button[aria-checked='true'] svg { background: var(--on); border-color: var(--on); color: var(--tod-bg, #232b1d); }
+.seat-view .tod { margin-bottom: 0.2rem; }
+.tod { column-gap: 0.25rem; }
+.tod span { font-size: 0.7rem; letter-spacing: 0.02em; text-transform: none; }

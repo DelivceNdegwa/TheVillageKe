@@ -1,15 +1,12 @@
 'use client';
 
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import dynamic from 'next/dynamic';
 import { useEffect, useRef, useState } from 'react';
 import { ksh } from '@/lib/menu';
 import { site } from '@/lib/site';
 import { Phone } from './Icons';
-import { useStage } from './three/shared';
 import { Go } from './Veil';
 
-const DishFrame = dynamic(() => import('./three/DishFrame'), { ssr: false });
 
 export type SigDish = { photo: string; name: string; price: number | string; note?: string; when: string; script: string };
 
@@ -19,7 +16,7 @@ export type SigDish = { photo: string; name: string; price: number | string; not
 export function SignatureSection({ dishes }: { dishes: SigDish[] }) {
   const root = useRef<HTMLElement>(null);
   const [index, setIndex] = useState(0);
-  const stage = useStage();
+  const photo = useRef<HTMLDivElement>(null);
   const n = dishes.length;
 
   useEffect(() => {
@@ -49,10 +46,11 @@ export function SignatureSection({ dishes }: { dishes: SigDish[] }) {
   return (
     <section id="table" ref={root} className="sig card-m" style={{ height: `${n * 85 + 25}vh` }} data-room="room-light" data-place="Signature plates" aria-labelledby="sig-title">
       <div className="sig-sticky">
-        <div ref={stage.ref} className="sig-photo" aria-hidden="true">
+        <div ref={photo} className="sig-photo" aria-hidden="true"
+          onPointerMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); e.currentTarget.style.setProperty('--px', (((e.clientX - r.left) / r.width) * 2 - 1).toFixed(3)); }}
+          onPointerLeave={(e) => e.currentTarget.style.setProperty('--px', '0')}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className="sig-still" key={d.photo} src={`/img/${d.photo}.webp`} alt="" />
-          {stage.ok && <DishFrame photos={dishes.map((x) => x.photo)} index={index} active={stage.visible} />}
           {/* the next dish arrives at the edge of the table: it rises as you scroll, tap to bring it */}
           {index < n - 1 && (
             <button type="button" className="sig-coming" key={dishes[index + 1].photo} onClick={() => jump(index + 1)} aria-label={`Next plate: ${dishes[index + 1].name}`}>
