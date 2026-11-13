@@ -4,7 +4,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import dynamic from 'next/dynamic';
 import { useLayoutEffect, useRef } from 'react';
-import { site } from '@/lib/site';
+import { Go } from './Veil';
 import { useStage } from './three/shared';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -55,7 +55,7 @@ export function Booths() {
             <p>&ldquo;The kind that make you wanna sit, eat slow and stay a while.&rdquo;</p>
             <cite>A guest, shared on @thevillage.ke</cite>
           </blockquote>
-          <a className="btn btn-brass" href={`tel:${site.tel}`}>Call to book a booth</a>
+          <Go className="btn btn-brass" href="/reserve#booths">Reserve a booth</Go>
         </div>
       </div>
     </section>

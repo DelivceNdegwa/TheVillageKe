@@ -78,7 +78,7 @@ export function Header() {
           ? <a key={l.href} href={l.href} data-here={here === l.href ? '' : undefined} onClick={(e) => { e.preventDefault(); startStoryTour(); }}>{l.label}</a>
           : <Go key={l.href} href={l.href} data-here={(path === '/' && here === l.href) || l.href === path ? '' : undefined} aria-current={l.href === path ? 'page' : undefined}>{l.label}</Go>))}
       </nav>
-      <a className="btn btn-brass bar-cta" href={`tel:${site.tel}`}>Book a table</a>
+      <Go className="btn btn-brass bar-cta" href="/reserve">Book a table</Go>
       <button className="bar-toggle" aria-expanded={open} aria-controls="drawer" onClick={() => setOpen((o) => !o)}>
         <span className="sr">{open ? 'Close menu' : 'Open menu'}</span><i /><i />
       </button>
@@ -88,7 +88,7 @@ export function Header() {
             ? <a key={l.href} href={l.href} style={{ '--i': i } as React.CSSProperties} onClick={(e) => { e.preventDefault(); setOpen(false); setTimeout(startStoryTour, 350); }}>{l.label}</a>
             : <Go key={l.href} href={l.href} style={{ '--i': i } as React.CSSProperties} onClick={() => setOpen(false)}>{l.label}</Go>))}
         </nav>
-        <p>{site.address}<br /><a href={`tel:${site.tel}`}>Call {site.phone} to book</a></p>
+        <p><Go href="/reserve" onClick={() => setOpen(false)}>Reserve a table</Go><br />{site.address}<br /><a href={`tel:${site.tel}`}>Call {site.phone}</a></p>
       </div>
     </header>
   );

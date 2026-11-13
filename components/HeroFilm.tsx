@@ -133,7 +133,7 @@ export function HeroFilm() {
           <h1 id="film-title" className="film-title"><span className="film-pre">Welcome to</span><span className="film-mark">The Village</span></h1>
           <p className="film-line">Breakfast, brunch, dinner <span className="script">&amp; everything in between</span></p>
           <div className="film-actions">
-            <a className="btn btn-brass" href={`tel:${site.tel}`}>Book a table</a>
+            <Go className="btn btn-brass" href="/reserve">Book a table</Go>
             <Go className="btn btn-line" href="/menu">See the menu</Go>
           </div>
           <p className="film-where">{site.where} &middot; Tigoni Road, Nairobi</p>

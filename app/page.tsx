@@ -115,7 +115,7 @@ export default function Home() {
           </div>
           <ul className="visit-list">
             <li data-rise><Pin /><div><b>Kilimani Mall, 3rd floor (F31)</b><span>Tigoni Road, Kilimani, Nairobi</span><a href={site.maps} target="_blank" rel="noopener noreferrer">Directions <Arrow size={16} /></a></div></li>
-            <li data-rise="0.1"><Phone /><div><b>Book by phone</b><span>Tables, booths and celebrations</span><a href={`tel:${site.tel}`}>{site.phone} <Arrow size={16} /></a></div></li>
+            <li data-rise="0.1"><Phone /><div><b>Reserve a table</b><span>Walk the room, choose your table, send it on WhatsApp. Or call {site.phone}.</span><Go href="/reserve">Reserve <Arrow size={16} /></Go></div></li>
             <li data-rise="0.2"><Emblem className="visit-knot" /><div><b>Browse before you come</b><span>Breakfast, Somali kitchen, mains and coffee</span><Go href="/menu">Open the menu <Arrow size={16} /></Go></div></li>
           </ul>
         </div>

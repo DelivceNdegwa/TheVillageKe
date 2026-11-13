@@ -1,4 +1,5 @@
 import { site } from '@/lib/site';
+import { waLink } from '@/lib/whatsapp';
 import { Emblem } from './Emblem';
 import { FootMark } from './FootMark';
 import { Go } from './Veil';
@@ -17,13 +18,16 @@ export function Footer() {
           <p><a href={site.maps} target="_blank" rel="noopener noreferrer">Open in Google Maps</a></p>
         </div>
         <div>
-          <h2>Book</h2>
-          <p><a href={`tel:${site.tel}`}>{site.phone}</a></p>
+          <h2>Contact</h2>
+          <p><a href={`tel:${site.tel}`}>Call {site.phone}</a></p>
+          <p><a href={waLink()} target="_blank" rel="noopener noreferrer">WhatsApp us</a></p>
           <p>{site.hours}</p>
         </div>
         <div>
           <h2>Around</h2>
+          <p><Go href="/reserve">Reserve a table</Go></p>
           <p><Go href="/menu">The menu</Go></p>
+          <p><Go href="/review">Leave a review</Go></p>
           <p><a href={site.instagram} target="_blank" rel="noopener noreferrer">Instagram @thevillage.ke</a></p>
         </div>
       </div>
