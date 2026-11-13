@@ -419,3 +419,5 @@
 @media (max-width: 1023px) { .tour-side .plan { display: none; } }
 /* a chosen chip keeps its second line readable */
 .chip[aria-pressed='true'] small { color: var(--brass-hi); }
+/* turned to the WhatsApp message, the card drops its photo so it fits on a laptop screen */
+.ticket[data-flip] .ticket-photo { display: none; }
