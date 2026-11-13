@@ -5,7 +5,7 @@ import { clock, nairobiNow, type Part, partNames, partOf, slotsFor, windowFor } 
 import { site } from '@/lib/site';
 import { type Light, zoneById } from '@/lib/tour';
 import { waLink } from '@/lib/whatsapp';
-import { Chips, Flow, Next, type Step } from './Flow';
+import { Chips, Flow, Next, type Step, useFlow } from './Flow';
 import { SeatPicker } from './SeatPicker';
 import { Tour } from './Tour';
 
@@ -55,7 +55,8 @@ export function message(b: Booking) {
 
 export function ReserveExperience() {
   const [b, setB] = useState<Booking>({ guests: 2, seatNote: '', diet: [], dietOther: '', notes: '', name: '' });
-  const [at, setAt] = useState(0);
+  const flow = useFlow();
+  const at = flow.at;
   const [light, setLight] = useState<Light>('day');
   const [start, setStart] = useState<string>();
   const [toast, setToast] = useState('');
@@ -72,7 +73,7 @@ export function ReserveExperience() {
   const part: Part = b.time !== undefined ? partOf(b.time) : 'evening';
   useEffect(() => { if (b.time !== undefined) setLight(part === 'morning' || part === 'noon' ? 'day' : 'evening'); }, [b.time, part]);
 
-  const steps = useSteps(b, set, () => setAt((i) => i + 1), part, () => scrollToEl(tourRef.current));
+  const steps = useSteps(b, set, flow, part, () => scrollToEl(tourRef.current));
 
   const choose = (zone: string) => {
     set({ zone, seatNote: '' });
@@ -109,10 +110,13 @@ export function ReserveExperience() {
             <Flow
               steps={steps}
               at={at}
-              setAt={setAt}
+              setAt={flow.go}
+              editing={flow.editing}
+              onBack={flow.back}
               done={(
                 <div className="rv-send">
                   <p className="rv-send-k">Your request is ready</p>
+                  <p className="rv-send-note">Check it above. Tap <b>Edit</b> on any line to change it; the message updates as you go.</p>
                   <a className="btn btn-wa" href={waLink(text)} target="_blank" rel="noopener noreferrer"><WaIcon /> Send on WhatsApp</a>
                   <p className="rv-send-note">Your table is confirmed once our team replies. Prefer to talk? Call <a href={`tel:${site.tel}`}>{site.phone}</a>.</p>
                 </div>
@@ -133,7 +137,14 @@ function scrollToEl(el?: HTMLElement | null) {
   lenis ? lenis.scrollTo(y, { duration: 1.2 }) : scrollTo({ top: y, behavior: 'smooth' });
 }
 
-function useSteps(b: Booking, set: (p: Partial<Booking>) => void, next: () => void, part: Part, openTour: () => void): Step[] {
+function useSteps(b: Booking, set: (p: Partial<Booking>) => void, flow: ReturnType<typeof useFlow>, part: Part, openTour: () => void): Step[] {
+  const next = flow.next;
+  // a new day keeps your time if it is still open then; otherwise it asks for the time again
+  const pickDate = (d: string) => {
+    const ok = b.time !== undefined && slotsFor(dayOf(d)).includes(b.time) && (d !== isoPlus(0) || b.time >= nairobiNow().mins + 30);
+    set({ date: d, time: ok ? b.time : undefined });
+    if (ok || !flow.editing) next(); else flow.go(1);
+  };
   const days = useMemo(() => Array.from({ length: 14 }, (_, n) => isoPlus(n)), []);
   const now = nairobiNow();
   const today = days[0];
@@ -153,7 +164,7 @@ function useSteps(b: Booking, set: (p: Partial<Booking>) => void, next: () => vo
               const dt = new Date(`${d}T12:00:00Z`);
               const closedToday = n === 0 && slotsFor(dt.getUTCDay()).every((m) => m < now.mins + 30);
               return (
-                <button key={d} type="button" className="day" aria-pressed={b.date === d} disabled={closedToday} onClick={() => { set({ date: d, time: undefined }); next(); }}>
+                <button key={d} type="button" className="day" aria-pressed={b.date === d} disabled={closedToday} onClick={() => pickDate(d)}>
                   <small>{n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : dt.toLocaleDateString('en-GB', { weekday: 'short', timeZone: 'UTC' })}</small>
                   <b>{dt.getUTCDate()}</b>
                   <small>{dt.toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' })}</small>
@@ -162,7 +173,7 @@ function useSteps(b: Booking, set: (p: Partial<Booking>) => void, next: () => vo
             })}
           </div>
           <label className="day-other">Another date
-            <input type="date" min={today} value={b.date && !days.includes(b.date) ? b.date : ''} onChange={(e) => { if (e.target.value) { set({ date: e.target.value, time: undefined }); next(); } }} />
+            <input type="date" min={today} value={b.date && !days.includes(b.date) ? b.date : ''} onChange={(e) => { if (e.target.value) pickDate(e.target.value); }} />
           </label>
         </>
       ),

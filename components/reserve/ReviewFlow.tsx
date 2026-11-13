@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { EMBLEM_PATH } from '@/lib/emblem';
 import { site } from '@/lib/site';
 import { waLink } from '@/lib/whatsapp';
-import { Chips, Flow, Next, type Step } from './Flow';
+import { Chips, Flow, Next, type Step, useFlow } from './Flow';
 import { WaIcon } from './ReserveExperience';
 
 // The shape a review is kept in, ready to be saved to the database later
@@ -27,10 +27,11 @@ export const reviewText = (r: Review) => [
 
 export function ReviewFlow() {
   const [r, setR] = useState<Review>({ food: 0, service: 0, room: 0, liked: [], words: '', name: '' });
-  const [at, setAt] = useState(0);
+  const flow = useFlow();
+  const at = flow.at;
   const [copied, setCopied] = useState(false);
   const set = (p: Partial<Review>) => setR((o) => ({ ...o, ...p }));
-  const next = () => setAt((i) => i + 1);
+  const next = flow.next;
 
   const rate = (k: 'food' | 'service' | 'room', q: string): Step => ({
     id: k, q,
@@ -81,9 +82,10 @@ export function ReviewFlow() {
   return (
     <div className="rv-book-grid">
       <div>
-        <Flow steps={steps} at={at} setAt={setAt} done={(
+        <Flow steps={steps} at={at} setAt={flow.go} editing={flow.editing} onBack={flow.back} done={(
           <div className="rv-send">
             <p className="rv-send-k">Thank you. Where shall it go?</p>
+            <p className="rv-send-note">Want to change something first? Tap <b>Edit</b> on any line above.</p>
             <a className="btn btn-wa" href={waLink(text)} target="_blank" rel="noopener noreferrer"><WaIcon /> Send to The Village on WhatsApp</a>
             <button type="button" className="btn btn-line-dark" onClick={google}>Post it on Google too</button>
             <p className="rv-send-note">{copied ? 'Your words are copied: on Google, tap “Write a review” and paste them in.' : 'We copy your words for you, so on Google you only paste them in.'}</p>

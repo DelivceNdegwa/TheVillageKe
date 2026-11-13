@@ -152,8 +152,10 @@
 .flow-done li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.25rem 1rem; padding-block: 0.85rem; border-top: 1px solid var(--line); animation: rv-rise 0.5s var(--ease) both; }
 .flow-q { font-size: 0.9rem; color: var(--ink-2); }
 .flow-a { display: inline-flex; align-items: baseline; gap: 0.8rem; border: 0; background: none; padding: 0; font-family: var(--display); font-size: 1.35rem; color: var(--ink); text-align: right; }
-.flow-a em { font-family: var(--body); font-style: normal; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--brass-ink); opacity: 0; transition: opacity 0.3s; }
-.flow-a:hover em, .flow-a:focus-visible em { opacity: 1; }
+.flow-a em { font-family: var(--body); font-style: normal; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--brass-ink); padding: 0.2rem 0.6rem; border: 1px solid rgba(125, 100, 56, 0.35); border-radius: 999px; transition: background-color 0.3s, color 0.3s; }
+.flow-a:hover em, .flow-a:focus-visible em { background: var(--brass-ink); color: var(--cream); }
+.flow-back { justify-self: start; margin-top: 1rem; border: 0; background: none; padding: 0; font-size: 0.9rem; color: var(--ink-2); text-decoration: underline; text-underline-offset: 0.25em; }
+.flow-back:hover { color: var(--olive); }
 .flow-now { padding-top: 1.6rem; border-top: 1px solid var(--olive); animation: rv-rise 0.6s var(--ease) both; }
 .flow-count { font-family: var(--display); font-size: 1rem; color: var(--brass-ink); }
 .flow-count span { color: #9a9a8b; }

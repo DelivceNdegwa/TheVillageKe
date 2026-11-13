@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 export type Step = {
   id: string;
@@ -10,9 +10,22 @@ export type Step = {
   body: React.ReactNode;
 };
 
+// Where you are in the questions, and the furthest you have been: after editing an earlier
+// answer, carrying on takes you straight back there instead of through every question again.
+export function useFlow() {
+  const [s, setS] = useState({ at: 0, far: 0 });
+  return {
+    at: s.at,
+    editing: s.far > s.at,
+    next: () => setS(({ at, far }) => { const n = Math.max(far, at + 1); return { at: n, far: n }; }),
+    go: (i: number) => setS(({ at, far }) => ({ at: i, far: Math.max(far, at) })),
+    back: () => setS(({ far }) => ({ at: far, far })),
+  };
+}
+
 // One question at a time, like a host at the door. Answered questions stay above as a
 // short transcript you can tap to change; the current one sits below, ready.
-export function Flow({ steps, at, setAt, done }: { steps: Step[]; at: number; setAt: (i: number) => void; done?: React.ReactNode }) {
+export function Flow({ steps, at, setAt, editing, onBack, done }: { steps: Step[]; at: number; setAt: (i: number) => void; editing?: boolean; onBack?: () => void; done?: React.ReactNode }) {
   const head = useRef<HTMLHeadingElement>(null);
   const first = useRef(true);
 
@@ -35,8 +48,8 @@ export function Flow({ steps, at, setAt, done }: { steps: Step[]; at: number; se
         {steps.slice(0, at).map((s, i) => (
           <li key={s.id}>
             <span className="flow-q">{s.q}</span>
-            <button type="button" className="flow-a" onClick={() => setAt(i)} aria-label={`${s.q} ${s.answer ?? 'Skipped'}. Change`}>
-              <span>{s.answer ?? 'Skipped'}</span><em>Change</em>
+            <button type="button" className="flow-a" onClick={() => setAt(i)} aria-label={`${s.q} ${s.answer ?? 'Skipped'}. Edit`}>
+              <span>{s.answer ?? 'Skipped'}</span><em>Edit</em>
             </button>
           </li>
         ))}
@@ -47,6 +60,7 @@ export function Flow({ steps, at, setAt, done }: { steps: Step[]; at: number; se
           <h3 ref={head} tabIndex={-1}>{steps[at].q}</h3>
           {steps[at].hint && <p className="flow-hint">{steps[at].hint}</p>}
           <div className="flow-body">{steps[at].body}</div>
+          {editing && onBack && steps[at].answer !== undefined && <button type="button" className="flow-back" onClick={onBack}>Keep it as it is</button>}
         </section>
       ) : (
         <section className="flow-now flow-end" aria-live="polite">
