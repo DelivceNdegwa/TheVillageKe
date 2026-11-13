@@ -927,3 +927,18 @@ html { background: #232b1d; }
 @media (prefers-reduced-motion: no-preference) { .film { height: 165vh; } }
 @media (max-width: 1023px) and (prefers-reduced-motion: no-preference) { .film { height: 150vh; } }
 .hero-room::after { background: radial-gradient(80% 80% at 50% 50%, rgba(10, 11, 8, 0.15), rgba(10, 11, 8, 0.5)) !important; }
+
+/* Our story ends with an invitation to walk the room */
+.ss-cta { position: relative; display: grid; justify-items: center; gap: 1rem; text-align: center; max-width: 34rem; }
+.ss-cta p { color: #e6decb; font-size: 1rem; text-shadow: 0 0.2rem 1rem rgba(0, 0, 0, 0.6); }
+.story-scene.is-written .ss-cta { opacity: 1 !important; visibility: visible !important; transform: none !important; }
+
+/* after the Somali kitchen: the way to book */
+.res-band { padding-block: clamp(4rem, 9vw, 7rem); background: var(--olive); color: var(--cream); position: relative; z-index: 1; }
+.res-band-in { display: grid; grid-template-columns: minmax(0, 1.3fr) auto; gap: 2rem clamp(2rem, 6vw, 6rem); align-items: end; }
+.res-band-k { font-size: 0.75rem; letter-spacing: 0.24em; text-transform: uppercase; color: var(--brass-hi); }
+.res-band h2 { font-size: clamp(2.6rem, 1.6rem + 3.6vw, 5rem); margin-top: 0.8rem; }
+.res-band h2 em { color: var(--brass); }
+.res-band p:not(.res-band-k) { margin-top: 1.1rem; max-width: 48ch; color: #e6decb; font-size: 1.08rem; }
+.res-band-do { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+@media (max-width: 860px) { .res-band-in { grid-template-columns: 1fr; align-items: start; } }

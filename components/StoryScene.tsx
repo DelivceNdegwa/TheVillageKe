@@ -4,6 +4,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { startStoryTour, storyTourActive } from '@/lib/storyTour';
+import { Go } from './Veil';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -57,7 +58,9 @@ export function StoryScene() {
         tl.fromTo(`.ss-part-${i} .w`, { opacity: 0, y: '0.35em', filter: 'blur(6px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', stagger: 0.09, duration: 0.25, ease: 'power2.out' }, at);
         if (i > 0) tl.fromTo(`.ss-bg-${i}`, { autoAlpha: 0, scale: 1.12 }, { autoAlpha: 1, scale: 1.02, duration: 0.6 }, at - 0.1);
       });
-      tl.to({}, { duration: 0.35 });
+      // then the invitation: see the rest of the room for yourself
+      tl.fromTo('.ss-cta', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.35, ease: 'power2.out' }, 0.15 + (LINES.length - 1) * 1.1 + 0.55);
+      tl.to({}, { duration: 0.4 });
       // once fully written, the paragraph stays written, even when scrolling back up
       const writtenAt = (0.15 + (LINES.length - 1) * 1.1 + 0.4) / tl.duration();
       tl.eventCallback('onUpdate', () => { if (tl.progress() >= writtenAt) el.classList.add('is-written'); });
@@ -83,6 +86,10 @@ export function StoryScene() {
             </span>
           ))}
         </p>
+        <div className="ss-cta">
+          <p>The windows, the brass booths, the private room, the lounge: walk them all, morning to late.</p>
+          <Go className="btn btn-brass" href="/reserve#tour">Take a tour</Go>
+        </div>
       </div>
       {/* the story tour stops here, with the paragraph complete */}
       <span id="story-end" className="ss-end" aria-hidden="true" />
