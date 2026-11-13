@@ -943,3 +943,11 @@ html { background: #232b1d; }
 .res-band-do { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 @media (max-width: 860px) { .res-band-in { grid-template-columns: 1fr; align-items: start; } }
 .btn-line { background-color: transparent; }
+
+/* Our story types itself on its own clock: one screen, no long scroll */
+.story-scene { height: auto !important; }
+.ss-sticky { position: relative !important; min-height: 100svh; height: auto; padding-block: 6rem 4rem; }
+.ss-c { white-space: pre; }
+.ss-c.caret { position: relative; }
+.ss-c.caret::after { content: ''; position: absolute; right: -0.08em; top: 0.12em; bottom: 0.08em; width: 2px; background: var(--brass-hi); animation: caretBlink 0.9s steps(1) infinite; }
+@keyframes caretBlink { 50% { opacity: 0; } }

@@ -41,6 +41,35 @@ function Panel({ video, still, i }: { video: string; still: string; i: number })
 export function HeroFilm() {
   const root = useRef<HTMLElement>(null);
 
+  // once the doors have opened onto the room, the page carries on by itself to "A day here",
+  // so there is no empty scroll in between; any touch, wheel or key takes over again
+  useEffect(() => {
+    const el = root.current;
+    if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    type L = { scrollTo: (y: number, o?: object) => void };
+    let pulled = false;
+    let last = scrollY;
+    let busy = false;
+    const stop = () => { busy = false; };
+    const on = () => {
+      const y = scrollY;
+      const down = y > last;
+      last = y;
+      const p = (y - el.offsetTop) / Math.max(1, el.offsetHeight - innerHeight);
+      if (p < 0.05) pulled = false; // back at the welcome: it may carry on again
+      if (pulled || busy || !down || (window as unknown as { __noTour?: boolean }).__noTour) return;
+      if (p > 0.62 && p < 1) {
+        const day = document.getElementById('day');
+        const lenis = (window as unknown as { __lenis?: L }).__lenis;
+        if (!day || !lenis) return;
+        pulled = true; busy = true;
+        lenis.scrollTo(day.getBoundingClientRect().top + scrollY, { duration: 1.2, lock: true, force: true, easing: (t: number) => 1 - Math.pow(1 - t, 3), onComplete: stop });
+      }
+    };
+    addEventListener('scroll', on, { passive: true });
+    return () => removeEventListener('scroll', on);
+  }, []);
+
   // On a computer the opening is one long scene: the welcome lifts away, the three panels open
   // like doors onto the dining room, and the story types in a line at a time while the room
   // behind changes. Then the page moves on.
