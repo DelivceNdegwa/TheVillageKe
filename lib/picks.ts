@@ -44,12 +44,11 @@ export const priceOf = (name: string) => {
 };
 
 // every dish and drink on the menu, for "something else"
-export const allDishes = menu.flatMap((c) => c.sections.flatMap((s) => s.dishes.map((d) => ({ name: d.name, section: s.title, price: d.price }))));
+export const allDishes = menu.flatMap((c) => c.sections.flatMap((s) => s.dishes.map((d) => ({ name: d.name, section: s.title, price: d.price, note: d.note, photo: d.photo }))));
 
 export function suggest(o: { part: Part; occasion?: string; guests: number; meatFree: boolean; special?: string[] }) {
-  const occ = o.occasion && o.occasion !== 'Just dining' && o.occasion !== 'Something else';
-  const max = 2 + (occ ? 1.5 : 0) + (o.guests >= 4 ? 1 : 0) + (o.special?.length ? 1 : 0);
-  return picks
+  // five knots = as good a match as there is for this visit
+  const scored = picks
     .filter((p) => !o.meatFree || p.meatFree)
     .map((p) => {
       let pts = 0;
@@ -58,7 +57,10 @@ export function suggest(o: { part: Part; occasion?: string; guests: number; meat
       if (o.occasion && p.occasions?.includes(o.occasion)) { pts += 1.5; why.push(`For ${o.occasion === 'A celebration' ? 'a celebration' : o.occasion.toLowerCase()}`); }
       if (p.share && o.guests >= 4) { pts += 1; why.push('Made to share'); }
       if (o.special?.includes(p.name)) { pts += 1; why.push('On today’s offer'); }
-      return { pick: p, score: Math.max(1, Math.min(5, Math.round(1 + (4 * pts) / max))), why };
-    })
+      return { pick: p, pts, why };
+    });
+  const max = Math.max(1, ...scored.map((x) => x.pts));
+  return scored
+    .map(({ pick, pts, why }) => ({ pick, why, score: Math.max(1, Math.min(5, Math.round(1 + (4 * pts) / max))) }))
     .sort((a, b) => b.score - a.score);
 }

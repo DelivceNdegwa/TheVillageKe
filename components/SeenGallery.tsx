@@ -83,7 +83,7 @@ export function SeenGallery({ ratings }: { ratings: Ratings }) {
       if (!drag) {
         angle += fling * d;
         fling *= Math.pow(0.12, d);
-        if (Math.abs(fling) < 2) angle -= (still ? 0 : 4) * d + push * d * 6;
+        if (Math.abs(fling) < 2) angle -= (still ? 0 : innerWidth < 1024 ? 6 : 4) * d + push * d * 6; // phones drift 1.5x faster
       }
       // place each post on the arc around you; ones that drift behind you wrap to the far side
       const span = n * step;

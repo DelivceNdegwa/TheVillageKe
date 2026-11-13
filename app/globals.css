@@ -961,3 +961,8 @@ html { background: #232b1d; }
 .ss-hint { position: absolute; left: 50%; bottom: 2.2rem; translate: -50% 0; margin: 0; font-size: 0.7rem; letter-spacing: 0.24em; text-transform: uppercase; color: #cfc6b2; opacity: 0; transition: opacity 0.6s; pointer-events: none; }
 .story-scene.is-typing .ss-hint { opacity: 0.85; animation: hintNudge 2.4s ease-in-out infinite; }
 @keyframes hintNudge { 50% { translate: -50% 0.35rem; } }
+
+/* the knot in outline, in the bar and the footer */
+.wm-emblem path, .foot-knot path, .fm-knot path { fill: none; stroke: currentColor; stroke-width: 1.6px; vector-effect: non-scaling-stroke; }
+.fm-knot path { stroke-width: 2.2px; }
+.intro-knot path, .veil-knot path { fill: none; stroke: var(--brass); stroke-width: 2.4px; vector-effect: non-scaling-stroke; }

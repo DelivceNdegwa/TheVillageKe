@@ -415,3 +415,7 @@
 .tour-lift span:last-child { font-size: 0.9rem; color: #e6decb; }
 #tour { scroll-margin-top: 5.2rem; }
 .tour-side .btn-line:hover, .tour-side .btn-line:focus-visible { background: var(--cream); color: var(--moss); border-color: var(--cream); }
+/* phones and tablets: no floor sketch; without the full view beside it, it does not read */
+@media (max-width: 1023px) { .tour-side .plan { display: none; } }
+/* a chosen chip keeps its second line readable */
+.chip[aria-pressed='true'] small { color: var(--brass-hi); }

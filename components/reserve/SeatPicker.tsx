@@ -38,11 +38,12 @@ export function SeatPicker({ value, note, part, fits, onPick, onTour }: {
 
   const pick = (z: Zone) => { setQ(z.name); setOpen(false); setFocus(z.id); onPick(z.id, ''); };
   const shown = zoneById(open && list[active] ? list[active].id : focus);
-  const top = fits.slice(0, 3);
+  // only the places that fit this booking fully are recommended
+  const top = fits.filter((f) => f.score === 5).slice(0, 3);
 
   return (
     <div className="seat">
-      <div className="recs" role="group" aria-label="Recommended for you">
+      {top.length > 0 && <div className="recs" role="group" aria-label="Recommended for you">
         <p className="recs-k">Recommended for you</p>
         <div className="recs-row">
           {top.map((f, i) => {
@@ -52,13 +53,13 @@ export function SeatPicker({ value, note, part, fits, onPick, onTour }: {
                 <ZonePhoto src={ph?.src} />
                 {i === 0 && <em className="rec-best">Best fit</em>}
                 <span className="rec-name">{f.zone.name}</span>
-                <Knots small value={f.score} title={`Fit for you: ${f.score} of 5`} />
+                <Knots small value={5} title="A top pick for you" />
                 <small>{f.reasons.slice(0, 2).join(' · ') || 'A good table'}</small>
               </button>
             );
           })}
         </div>
-      </div>
+      </div>}
 
       <div className="seat-field">
         <label htmlFor={`${id}-in`} className="sr">Or find a place</label>
@@ -93,7 +94,7 @@ export function SeatPicker({ value, note, part, fits, onPick, onTour }: {
                 <li key={z.id} id={`${id}-${z.id}`} role="option" aria-selected={i === active} onMouseEnter={() => setActive(i)} onMouseDown={(e) => { e.preventDefault(); pick(z); }}>
                   <ZonePhoto src={th?.src} />
                   <span><b>{z.name}</b><small>{z.blurb.split('.')[0]}.</small></span>
-                  {f && <Knots small value={f.score} title={`Fit for you: ${f.score} of 5`} />}
+                  {f?.score === 5 && <Knots small value={5} title="A top pick for you" />}
                 </li>
               );
             })}
@@ -125,7 +126,7 @@ function Preview({ zone, fit, view, setView, chosen, onPick }: { zone: Zone; fit
       <figcaption>
         <TimeOfDay value={view} onChange={(p) => { setView(p); setI(0); }} tone="light" />
         <h4>{zone.name}</h4>
-        {fit && <p className="fit"><Knots small value={fit.score} title={`Fit for you: ${fit.score} of 5`} /><span>{fit.reasons.join(' · ') || 'A good table'}</span></p>}
+        {fit && <p className="fit">{fit.score === 5 && <Knots small value={5} title="A top pick for you" />}<span>{fit.reasons.join(' · ') || 'A good table'}</span></p>}
         <p>{zone.blurb}</p>
         {zone.awaiting && <a className="seat-guest" href={guestPhotos} target="_blank" rel="noopener noreferrer">See guests’ photos on Google Maps</a>}
         <button type="button" className="btn btn-brass" onClick={onPick} aria-pressed={chosen}>{chosen ? 'Your choice' : 'Choose this'}</button>

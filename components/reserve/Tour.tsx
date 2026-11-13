@@ -233,7 +233,7 @@ export function Tour({ part, setPart, chosen, onChoose, onContinue, fits, start 
             <div className="tour-peek" role="dialog" aria-label={peekZone.name}>
               <p className="tour-peek-k">Table</p>
               <h3>{peekZone.name}</h3>
-              {peekFit && <p className="fit"><Knots small value={peekFit.score} title={`Fit for your booking: ${peekFit.score} of 5`} /><span>{peekFit.reasons.join(' · ') || 'Fit for your booking'}</span></p>}
+              {peekFit && <p className="fit">{peekFit.score === 5 && <Knots small value={5} title="A top pick for your booking" />}<span>{peekFit.reasons.join(' · ') || 'Fit for your booking'}</span></p>}
               <p>{peekZone.blurb}</p>
               <div className="tour-peek-do">
                 <button type="button" className="btn btn-brass" onClick={() => { onChoose(peekZone.id); setPeek(null); }}>
@@ -268,7 +268,7 @@ export function Tour({ part, setPart, chosen, onChoose, onContinue, fits, start 
                 const f = fitOf(z);
                 return (
                   <button key={z} type="button" className="tour-seat" data-chosen={chosen === z ? '' : undefined} onClick={() => onChoose(z)}>
-                    <span>{zoneById(z)?.name}{f && <Knots small value={f.score} title={`Fit for you: ${f.score} of 5`} />}</span><em>{chosen === z ? 'Chosen' : 'Choose'}</em>
+                    <span>{zoneById(z)?.name}{f?.score === 5 && <Knots small value={5} title="A top pick for you" />}</span><em>{chosen === z ? 'Chosen' : 'Choose'}</em>
                   </button>
                 );
               })}
